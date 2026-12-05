@@ -1,12 +1,25 @@
 services:
   plaid-importer:
     build: .
-    image: plaid-importer:latest
-    container_name: plaid-importer
     restart: unless-stopped
     env_file: .env
-    ports:
-      # bind to localhost; expose to the network via your reverse proxy
-      - "127.0.0.1:8080:8080"
     volumes:
       - ./data:/app/data
+    depends_on:
+      tailscale:
+        condition: service_started
+  tailscale:
+    image: tailscale/tailscale:v1.106.4
+    restart: unless-stopped
+    hostname: plaid
+    environment:
+      TS_SERVE_CONFIG: "/serve-config.json"
+      TS_STATE_DIR: "/var/lib/tailscale"
+      TS_AUTH_KEY: ${TS_AUTHKEY}
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS}
+    volumes:
+      - ./tailscale:/var/lib/tailscale
+      - ./serve-config.json:/serve-config.json:ro
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE

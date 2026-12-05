@@ -13,3 +13,5 @@ dist/
 # Local agent/assistant config
 .claude/
 AGENTS.md
+
+tailscale/
