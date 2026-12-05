@@ -20,6 +20,7 @@ into that model and repurposes `/` as a landing dashboard.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - One navigation system: Connections, Profiles, Schedules, History, Settings are
   flat top-nav siblings, each its own URL.
 - The nested in-page tab mechanism (buttons, panels, `sessionStorage`) is gone.
@@ -28,7 +29,8 @@ into that model and repurposes `/` as a landing dashboard.
 - No hardcoded strings; en + es catalogs stay in parity.
 
 **Non-Goals:**
-- No change to the *behavior* of connection management, profile management,
+
+- No change to the _behavior_ of connection management, profile management,
   account mapping, sync, or scheduling — only where those surfaces live.
 - No new Plaid or Actual calls; the dashboard adds zero external I/O.
 - No DB schema or endpoint-contract changes.
@@ -42,7 +44,8 @@ into that model and repurposes `/` as a landing dashboard.
 `itemViews` (from `plaidItems` + `plaidAccounts`); the profiles handler builds
 `profileViews` (including the per-profile Actual fetch). The shared helpers
 (`toHomeAccount`, `accountsForItem`) are kept and reused by both.
-- *Alternative considered:* keep one handler that conditionally renders. Rejected —
+
+- _Alternative considered:_ keep one handler that conditionally renders. Rejected —
   defeats the point; the win is that `/connections` stops paying for the Actual
   calls.
 
@@ -50,12 +53,14 @@ into that model and repurposes `/` as a landing dashboard.
 was the simpler option, but the app has a real at-a-glance story (relink alerts,
 next/last sync) currently scattered across pages. The dashboard surfaces those as
 linked cards. It is strictly read-only and local-only.
-- *Alternative considered:* redirect `/` → `/connections`. Rejected per the
+
+- _Alternative considered:_ redirect `/` → `/connections`. Rejected per the
   explicit request for a landing dashboard; the redirect remains the trivial
   fallback if the dashboard is ever dropped.
 
 **3. Dashboard reads local DB only — no Plaid/Actual.** To stay "thin" and fast,
 the dashboard derives everything from already-stored state:
+
 - **Connections:** `plaidItems.listByOwner(userId)` → total count, and a count of
   `status === "requires_relink"` for a warning card linking to `/connections`.
 - **Last sync:** the max `last_synced_at` across the owner's items → relative
@@ -64,19 +69,20 @@ the dashboard derives everything from already-stored state:
 - **Next scheduled sync:** the minimum `next_run_at` among the owner's `enabled`
   schedules (`schedules.listByOwner`) → linking to `/schedules`.
   No `listAccountsForProfile` / Plaid calls occur on `/`.
-- *Alternative considered:* show recent sync results / per-connection rows.
+- _Alternative considered:_ show recent sync results / per-connection rows.
   Rejected — that's the History/Connections pages' job; the dashboard stays a
   summary.
 
 **4. Admin-only other-users card; "active" = total registered.** For an admin
-viewer, the dashboard adds a card showing the number of *other* registered users
+viewer, the dashboard adds a card showing the number of _other_ registered users
 (`users.count() - 1`). The user store has no activity/last-login tracking — no
 `last_login_at`, no enabled/disabled flag (`UserRow` is id/username/hash/role/
 timestamps) — so "active on the platform" is interpreted as total registered,
 which needs no new query and no schema. The card is gated on
 `currentUser(req)?.role === "admin"` and omitted entirely for members; a sole
 admin sees an empty state, not "0".
-- *Alternatives considered:* (a) count users with ≥1 non-removed connection as an
+
+- _Alternatives considered:_ (a) count users with ≥1 non-removed connection as an
   "actually using it" proxy — defensible but needs a distinct-owner query and a
   fuzzier definition; (b) true "recently logged in" — requires a `last_login_at`
   column + recording it at auth time, i.e. a migration and an auth change, out of
@@ -93,7 +99,8 @@ Replace `nav.home` with `nav.connections` + `nav.profiles`; add a `dashboard.*`
 namespace for the card labels/empty states. The existing `home.*` content keys
 (used by the connections and profiles panel markup) move verbatim with the markup
 and are **not** renamed.
-- *Alternative considered:* rename `home.*` → `connections.*` / `profiles.*` for
+
+- _Alternative considered:_ rename `home.*` → `connections.*` / `profiles.*` for
   tidiness. Deferred — it's ~40 keys × 2 locales of pure churn with regression
   risk in an otherwise mechanical move; the `home.*` name becomes a minor wart but
   can be renamed later in its own focused change. **This is the one call worth a
@@ -106,14 +113,14 @@ order.
 
 ## Risks / Trade-offs
 
-- *`GET /profiles` route collision* → checked: `profiles.ts` defines
+- _`GET /profiles` route collision_ → checked: `profiles.ts` defines
   `/profiles/new`, `/profiles/:id/edit`, and POSTs, but no `GET /profiles`. The
   new index route is registered without conflict; `/profiles/new` stays matchable.
-- *Dead CSS/JS after the split* → the `.tabs`/`.tab-*` styles and the
+- _Dead CSS/JS after the split_ → the `.tabs`/`.tab-*` styles and the
   tab-activation script are removed; grep confirms no other view references them
   before deleting.
-- *Dashboard drifting toward "doing things"* → guarded by the spec: `/` is
+- _Dashboard drifting toward "doing things"_ → guarded by the spec: `/` is
   read-only and makes no external calls; any action belongs on the destination
   page it links to.
-- *Stale `home.*` namespace name* → accepted trade-off (Decision 5); functionally
+- _Stale `home.*` namespace name_ → accepted trade-off (Decision 5); functionally
   inert since the keys keep their values and bindings.

@@ -1,5 +1,11 @@
 const WEEKDAY_SHORT: Record<string, number> = {
-  Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
 };
 
 function makeDateFmt(timezone: string) {
@@ -35,7 +41,12 @@ function getHM(fmt: Intl.DateTimeFormat, ms: number): number {
 }
 
 /** Convert a local "YYYY-MM-DD" + hour + minute to a UTC epoch ms, DST-safe. */
-function localToUtc(dateStr: string, hour: number, minute: number, timezone: string): number {
+function localToUtc(
+  dateStr: string,
+  hour: number,
+  minute: number,
+  timezone: string,
+): number {
   const parts = dateStr.split("-").map(Number);
   const [y, mo, d] = [parts[0]!, parts[1]!, parts[2]!];
   const hmFmt = makeHMFmt(timezone);
@@ -75,7 +86,8 @@ export function nextOccurrence(
   const wdFmt = makeWdFmt(timezone);
 
   const getDateStr = (ms: number) => dateFmt.format(new Date(ms));
-  const getWeekday = (ms: number) => WEEKDAY_SHORT[wdFmt.format(new Date(ms))] ?? 0;
+  const getWeekday = (ms: number) =>
+    WEEKDAY_SHORT[wdFmt.format(new Date(ms))] ?? 0;
 
   // Anchor date parts — use UTC noon to stay well clear of DST midnight boundaries
   const anchorDateStr = getDateStr(anchor);
@@ -100,12 +112,20 @@ export function nextOccurrence(
     // An on-week is one whose Sunday is an exact multiple of repeatWeeks*7 days
     // after the anchor's Sunday.
     if (repeatWeeks > 1) {
-      const candidateWeekSunNoon = candidateNoon - (candidateWeekday ?? 0) * 86_400_000;
-      const weeksDiff = Math.round((candidateWeekSunNoon - anchorWeekSunNoon) / (7 * 86_400_000));
+      const candidateWeekSunNoon =
+        candidateNoon - (candidateWeekday ?? 0) * 86_400_000;
+      const weeksDiff = Math.round(
+        (candidateWeekSunNoon - anchorWeekSunNoon) / (7 * 86_400_000),
+      );
       if (weeksDiff % repeatWeeks !== 0) continue;
     }
 
-    const result = localToUtc(candidateDateStr, hour ?? 9, minute ?? 0, timezone);
+    const result = localToUtc(
+      candidateDateStr,
+      hour ?? 9,
+      minute ?? 0,
+      timezone,
+    );
     if (result > anchor) return result;
   }
 

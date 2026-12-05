@@ -5,7 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "plaid-importer-profiles-test-"));
+const tmpDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "plaid-importer-profiles-test-"),
+);
 
 process.env.APP_URL ??= "http://localhost:8080";
 process.env.APP_USER ??= "test";
@@ -33,9 +35,27 @@ const {
 
 runMigrations();
 
-const adminId = users.create({ username: "admin", passwordHash: "x", role: "admin" });
-plaidItems.upsert({ id: "item-1", institutionId: "ins", institutionName: "Bank", accessTokenEnc: "enc", ownerUserId: adminId });
-plaidAccounts.upsert({ itemId: "item-1", plaidAccountId: "acct-1", name: "Checking", officialName: null, mask: "0001", type: "depository", subtype: "checking" });
+const adminId = users.create({
+  username: "admin",
+  passwordHash: "x",
+  role: "admin",
+});
+plaidItems.upsert({
+  id: "item-1",
+  institutionId: "ins",
+  institutionName: "Bank",
+  accessTokenEnc: "enc",
+  ownerUserId: adminId,
+});
+plaidAccounts.upsert({
+  itemId: "item-1",
+  plaidAccountId: "acct-1",
+  name: "Checking",
+  officialName: null,
+  mask: "0001",
+  type: "depository",
+  subtype: "checking",
+});
 
 // A profile mapping acct-1 (created directly; profiles are made in the UI).
 const defProfileId = profiles.create({
@@ -46,7 +66,12 @@ const defProfileId = profiles.create({
   serverPasswordEnc: encrypt("actual-pw"),
   encryptionPasswordEnc: null,
 });
-profileAccountMappings.upsert({ profileId: defProfileId, plaidAccountId: "acct-1", actualAccountId: "actual-1", actualAccountName: "Actual Checking" });
+profileAccountMappings.upsert({
+  profileId: defProfileId,
+  plaidAccountId: "acct-1",
+  actualAccountId: "actual-1",
+  actualAccountName: "Actual Checking",
+});
 profileAccountMappings.setPendingVisible(defProfileId, "acct-1", true);
 profileItemDelivery.ensure(defProfileId, "item-1", 0);
 
@@ -54,8 +79,18 @@ test("appendDeltaAndAdvanceCursor: writes events and advances the cursor atomica
   plaidTxnEvents.appendDeltaAndAdvanceCursor({
     itemId: "item-1",
     events: [
-      { plaidAccountId: "acct-1", eventType: "added", plaidTxnId: "T1", payloadEnc: "x" },
-      { plaidAccountId: "acct-1", eventType: "added", plaidTxnId: "T2", payloadEnc: "y" },
+      {
+        plaidAccountId: "acct-1",
+        eventType: "added",
+        plaidTxnId: "T1",
+        payloadEnc: "x",
+      },
+      {
+        plaidAccountId: "acct-1",
+        eventType: "added",
+        plaidTxnId: "T2",
+        payloadEnc: "y",
+      },
     ],
     nextCursor: "cursor-A",
   });
@@ -92,23 +127,58 @@ test("profileAccountMappings: same account maps independently across profiles", 
     serverPasswordEnc: "x",
     encryptionPasswordEnc: null,
   });
-  profileAccountMappings.upsert({ profileId: second, plaidAccountId: "acct-1", actualAccountId: "actual-B", actualAccountName: "B" });
+  profileAccountMappings.upsert({
+    profileId: second,
+    plaidAccountId: "acct-1",
+    actualAccountId: "actual-B",
+    actualAccountName: "B",
+  });
 
-  assert.equal(profileAccountMappings.get(def.id, "acct-1")?.pending_visible, 1);
-  assert.equal(profileAccountMappings.get(second, "acct-1")?.pending_visible, 0);
+  assert.equal(
+    profileAccountMappings.get(def.id, "acct-1")?.pending_visible,
+    1,
+  );
+  assert.equal(
+    profileAccountMappings.get(second, "acct-1")?.pending_visible,
+    0,
+  );
   profileAccountMappings.setPendingVisible(second, "acct-1", true);
-  assert.equal(profileAccountMappings.get(def.id, "acct-1")?.pending_visible, 1);
-  assert.equal(profileAccountMappings.get(second, "acct-1")?.pending_visible, 1);
+  assert.equal(
+    profileAccountMappings.get(def.id, "acct-1")?.pending_visible,
+    1,
+  );
+  assert.equal(
+    profileAccountMappings.get(second, "acct-1")?.pending_visible,
+    1,
+  );
 
   assert.equal(profiles.listConnectedToItem("item-1").length, 2);
 });
 
 test("findByOwnerServerBudget: detects same-owner duplicate budget, allows distinct", () => {
   const def = profiles.listByOwner(adminId)[0]!;
-  const dup = profiles.findByOwnerServerBudget(adminId, def.server_url, def.budget_id);
+  const dup = profiles.findByOwnerServerBudget(
+    adminId,
+    def.server_url,
+    def.budget_id,
+  );
   assert.ok(dup, "finds the existing profile for this server+budget");
-  assert.equal(profiles.findByOwnerServerBudget(adminId, def.server_url, "different-budget"), undefined);
+  assert.equal(
+    profiles.findByOwnerServerBudget(
+      adminId,
+      def.server_url,
+      "different-budget",
+    ),
+    undefined,
+  );
 
-  const other = users.create({ username: "other", passwordHash: "x", role: "member" });
-  assert.equal(profiles.findByOwnerServerBudget(other, def.server_url, def.budget_id), undefined);
+  const other = users.create({
+    username: "other",
+    passwordHash: "x",
+    role: "member",
+  });
+  assert.equal(
+    profiles.findByOwnerServerBudget(other, def.server_url, def.budget_id),
+    undefined,
+  );
 });

@@ -10,8 +10,16 @@ test("catalogs: en and es have identical key sets", () => {
   const esKeys = Object.keys(es).sort();
   const missingInEs = enKeys.filter((k) => !(k in es));
   const missingInEn = esKeys.filter((k) => !(k in en));
-  assert.deepEqual(missingInEs, [], `keys missing in es: ${missingInEs.join(", ")}`);
-  assert.deepEqual(missingInEn, [], `keys missing in en: ${missingInEn.join(", ")}`);
+  assert.deepEqual(
+    missingInEs,
+    [],
+    `keys missing in es: ${missingInEs.join(", ")}`,
+  );
+  assert.deepEqual(
+    missingInEn,
+    [],
+    `keys missing in en: ${missingInEn.join(", ")}`,
+  );
 });
 
 test("resolveLocale: picks the best supported language", () => {
@@ -47,5 +55,8 @@ test("translator: returns localized strings with English fallback", () => {
 
 test("translator: interpolates params", () => {
   assert.equal(translator("en")("home.budget", { id: "abc" }), "budget abc");
-  assert.equal(translator("en")("connections.feeds", { count: 2 }), "feeds 2 budget(s)");
+  assert.equal(
+    translator("en")("connections.feeds", { count: 2 }),
+    "feeds 2 budget(s)",
+  );
 });

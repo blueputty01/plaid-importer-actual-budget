@@ -12,7 +12,11 @@ import { errorText } from "../errors";
 import { useI18n } from "../i18n";
 import { useData } from "../useData";
 
-const STATUS_TONE = { success: "ok", failure: "error", running: "info" } as const;
+const STATUS_TONE = {
+  success: "ok",
+  failure: "error",
+  running: "info",
+} as const;
 
 export function History({ offset }: { offset: number }) {
   const { t, num, pct } = useI18n();
@@ -30,14 +34,24 @@ export function History({ offset }: { offset: number }) {
 
   return (
     <>
-      <PageIntro eyebrow={t("history.eyebrow")} title={t("history.title")} description={t("history.lede")} />
+      <PageIntro
+        eyebrow={t("history.eyebrow")}
+        title={t("history.title")}
+        description={t("history.lede")}
+      />
       {error && <Notice tone="error">{errorText(t, error)}</Notice>}
       {problem && (
-        <Notice tone="error" onDismiss={() => setProblem(null)} dismissLabel={t("shell.dismiss")}>
+        <Notice
+          tone="error"
+          onDismiss={() => setProblem(null)}
+          dismissLabel={t("shell.dismiss")}
+        >
           {problem}
         </Notice>
       )}
-      {data && data.orphans.length > 0 && <Orphans orphans={data.orphans} onAck={(id) => void ack(id)} />}
+      {data && data.orphans.length > 0 && (
+        <Orphans orphans={data.orphans} onAck={(id) => void ack(id)} />
+      )}
       {data && (
         <>
           <div className="metric-grid">
@@ -48,8 +62,14 @@ export function History({ offset }: { offset: number }) {
             </div>
             <div className="metric">
               <span>{t("dashboard.success")}</span>
-              <strong>{data.summary.rate === null ? "–" : pct(data.summary.rate)}</strong>
-              <small>{data.summary.rate === null ? t("dashboard.noRuns") : t("history.m.last30")}</small>
+              <strong>
+                {data.summary.rate === null ? "–" : pct(data.summary.rate)}
+              </strong>
+              <small>
+                {data.summary.rate === null
+                  ? t("dashboard.noRuns")
+                  : t("history.m.last30")}
+              </small>
             </div>
             <div className="metric">
               <span>{t("history.imported")}</span>
@@ -63,8 +83,14 @@ export function History({ offset }: { offset: number }) {
             </div>
           </div>
 
-          <Panel title={t("history.chart.title")} description={t("history.chart.desc")}>
-            <ColumnChart points={data.daily} caption={t("history.chart.title")} />
+          <Panel
+            title={t("history.chart.title")}
+            description={t("history.chart.desc")}
+          >
+            <ColumnChart
+              points={data.daily}
+              caption={t("history.chart.title")}
+            />
           </Panel>
 
           <Panel title={t("history.runs.title")} className="history-runs">
@@ -80,13 +106,19 @@ export function History({ offset }: { offset: number }) {
             {(data.offset > 0 || data.hasMore) && (
               <div className="panel-foot">
                 {data.offset > 0 && (
-                  <a className="secondary" href={`/history?offset=${data.prevOffset}`}>
+                  <a
+                    className="secondary"
+                    href={`/history?offset=${data.prevOffset}`}
+                  >
                     <FiChevronLeft aria-hidden="true" />
                     {t("history.newerPage")}
                   </a>
                 )}
                 {data.hasMore && (
-                  <a className="secondary" href={`/history?offset=${data.nextOffset}`}>
+                  <a
+                    className="secondary"
+                    href={`/history?offset=${data.nextOffset}`}
+                  >
                     {t("history.olderPage")}
                     <FiChevronRight aria-hidden="true" />
                   </a>
@@ -111,14 +143,19 @@ function RunRow({ run }: { run: HistoryRunView }) {
       <span className="row-main">
         <span className="row-title">
           {dateTime(run.startedAt)}
-          <Chip tone={run.triggeredBy === "scheduled" ? "info" : ""}>{t(`history.triggerOf.${run.triggeredBy}`)}</Chip>
+          <Chip tone={run.triggeredBy === "scheduled" ? "info" : ""}>
+            {t(`history.triggerOf.${run.triggeredBy}`)}
+          </Chip>
         </span>
         <span className="row-secondary">
-          {t(`history.scopeOf.${run.scope}`)} · <Chip tone={tone}>{t(`history.${run.status}`)}</Chip>
+          {t(`history.scopeOf.${run.scope}`)} ·{" "}
+          <Chip tone={tone}>{t(`history.${run.status}`)}</Chip>
         </span>
       </span>
       <span className="row-aside">
-        <span>{t("insights.chart.imported", { count: num(run.totalImported) })}</span>
+        <span>
+          {t("insights.chart.imported", { count: num(run.totalImported) })}
+        </span>
       </span>
     </>
   );
@@ -126,7 +163,14 @@ function RunRow({ run }: { run: HistoryRunView }) {
   return (
     <>
       <li className="row" data-disclosure aria-expanded={open}>
-        <button type="button" className="icon-button quiet" aria-expanded={open} aria-controls={detailId} aria-label={t("history.perAccount")} onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          className="icon-button quiet"
+          aria-expanded={open}
+          aria-controls={detailId}
+          aria-label={t("history.perAccount")}
+          onClick={() => setOpen(!open)}
+        >
           <FiChevronRight aria-hidden="true" className="disclosure-caret" />
         </button>
         {main}
@@ -152,7 +196,9 @@ function RunRow({ run }: { run: HistoryRunView }) {
                       <td>{r.accountName ?? r.plaid_account_id}</td>
                       <td>{t(`history.${r.status}`)}</td>
                       <td className="num">{num(r.txns_imported)}</td>
-                      <td className="muted">{r.reason && r.reason !== "pulled" ? r.reason : ""}</td>
+                      <td className="muted">
+                        {r.reason && r.reason !== "pulled" ? r.reason : ""}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -165,23 +211,43 @@ function RunRow({ run }: { run: HistoryRunView }) {
   );
 }
 
-function Orphans({ orphans, onAck }: { orphans: OrphanView[]; onAck: (id: number) => void }) {
+function Orphans({
+  orphans,
+  onAck,
+}: {
+  orphans: OrphanView[];
+  onAck: (id: number) => void;
+}) {
   const { t, num } = useI18n();
   return (
-    <Panel title={t("history.orphans.title", { count: num(orphans.length) })} description={t("history.orphans.desc")} className="orphans">
+    <Panel
+      title={t("history.orphans.title", { count: num(orphans.length) })}
+      description={t("history.orphans.desc")}
+      className="orphans"
+    >
       <ul className="row-list">
         {orphans.map((o) => (
           <li key={o.id} className="row">
             <span className="row-main">
               <span className="row-title">
                 {o.payeeName ?? "–"}
-                {o.amountCents != null && <span className="mono small">{(o.amountCents / 100).toFixed(2)}</span>}
+                {o.amountCents != null && (
+                  <span className="mono small">
+                    {(o.amountCents / 100).toFixed(2)}
+                  </span>
+                )}
               </span>
               <span className="row-secondary">
-                {[o.date, o.plaidAccountName, o.errorReason].filter(Boolean).join(" · ")}
+                {[o.date, o.plaidAccountName, o.errorReason]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </span>
-            <button type="button" className="secondary" onClick={() => onAck(o.id)}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onAck(o.id)}
+            >
               <FiCheck aria-hidden="true" />
               {t("history.orphans.ack")}
             </button>

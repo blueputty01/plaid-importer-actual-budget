@@ -19,6 +19,7 @@ and the `POST /schedules`, `/toggle`, `/edit`, `/delete` handlers stay as-is.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - New-schedule creation lives on its own page reached from a header button,
   consistent with Profiles.
 - Enabled/disabled state is conveyed visually (status badge + dimmed row), not by
@@ -27,6 +28,7 @@ and the `POST /schedules`, `/toggle`, `/edit`, `/delete` handlers stay as-is.
 - No hardcoded strings; en + es catalogs updated.
 
 **Non-Goals:**
+
 - No change to scheduler firing, recurrence computation, or DB schema.
 - No change to request/response contracts of existing schedule endpoints.
 - No redesign of the cadence form itself (the partial is reused verbatim).
@@ -40,7 +42,8 @@ includes `partials/schedules_form` exactly like `schedules_edit.eta` does. The
 list route (`GET /schedules`) keeps passing `connections` only for the empty-state
 guidance; the create form leaves the list page. `POST /schedules` is untouched —
 the new page posts to the same action.
-- *Alternative considered:* a modal/disclosure on the list page. Rejected — the
+
+- _Alternative considered:_ a modal/disclosure on the list page. Rejected — the
   whole point is to mirror the Profiles "navigate to a form page" model and keep
   the list calm.
 
@@ -49,7 +52,8 @@ flex layout (title + desc on the left, "New schedule" button on the right linkin
 to `/schedules/new`). When there are zero connections, the button is replaced by
 the existing `schedules.needConnections` guidance so users aren't sent to a form
 they can't complete.
-- *Alternative considered:* a new bespoke header class. Rejected — `.profiles-header`
+
+- _Alternative considered:_ a new bespoke header class. Rejected — `.profiles-header`
   already encodes the responsive wrap behavior we want; reuse over duplication.
 
 **3. Status as a badge + dimmed row, reusing the `.badge` base.** Add
@@ -58,7 +62,8 @@ they can't complete.
 `.list-row` that reduces opacity and uses a muted left border, so state is
 legible at a glance even before reading the badge. The inline `enabled ·/disabled ·`
 text is removed; the cadence/next-run summary remains.
-- *Alternative considered:* color-only (just dim the row). Rejected — color alone
+
+- _Alternative considered:_ color-only (just dim the row). Rejected — color alone
   is not an accessible status signal; the badge carries a text label too.
 
 **4. Toggle as an `.icon-btn` with `fa-toggle-on`/`fa-toggle-off`.** Keep the
@@ -67,7 +72,8 @@ existing `POST /schedules/:id/toggle` form, but render its submit control as an
 with an `aria-label`/`title` of "Disable"/"Enable" respectively. The toggle icon
 visually encodes current state and the action, and lines up with the edit/delete
 icons in `row-actions`.
-- *Alternative considered:* `fa-play`/`fa-pause`. Rejected — reads as a transport
+
+- _Alternative considered:_ `fa-play`/`fa-pause`. Rejected — reads as a transport
   control; a switch better matches an on/off setting.
 
 **5. i18n.** Add `schedules.statusActive` ("Active"/"Activo") and
@@ -76,13 +82,13 @@ icons in `row-actions`.
 
 ## Risks / Trade-offs
 
-- *Accessibility of icon-only toggle* → mitigated by `aria-label` + `title` on the
+- _Accessibility of icon-only toggle_ → mitigated by `aria-label` + `title` on the
   button, matching how edit/delete icon buttons are already labeled.
-- *Discoverability of hover-revealed actions on touch* → already handled by the
+- _Discoverability of hover-revealed actions on touch_ → already handled by the
   existing `.list-row .row-actions` rule that keeps actions visible on no-hover
   devices; the toggle inherits this.
-- *Two places now post to `POST /schedules` semantics* → none: the create page is
+- _Two places now post to `POST /schedules` semantics_ → none: the create page is
   the only producer of that POST; the list page no longer submits it. Existing
   tests for the route stay valid.
-- *Color contrast of green/grey badges* → use solid colors (no gradients) with
+- _Color contrast of green/grey badges_ → use solid colors (no gradients) with
   sufficient contrast, consistent with existing `.badge-*` variants.

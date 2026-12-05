@@ -28,7 +28,8 @@ export const en: Record<string, string> = {
   "login.password": "Password",
   "login.submit": "Sign in",
   "register.title": "Register",
-  "register.firstAdmin": "No users exist yet. The first account becomes the administrator.",
+  "register.firstAdmin":
+    "No users exist yet. The first account becomes the administrator.",
   "register.secret": "Registration secret",
   "register.submit": "Create account",
   "register.haveAccount": "Already have an account? Sign in",
@@ -42,37 +43,49 @@ export const en: Record<string, string> = {
   // settings
   "settings.title": "Settings",
   "settings.regSecret": "Registration secret",
-  "settings.regSecretHelp": "New users must supply this secret to register. Share it only with people you want to invite.",
+  "settings.regSecretHelp":
+    "New users must supply this secret to register. Share it only with people you want to invite.",
   "settings.currentSecret": "Current secret",
-  "settings.noSecret": "No secret is set yet, so registration is closed to new members until you set one.",
+  "settings.noSecret":
+    "No secret is set yet, so registration is closed to new members until you set one.",
   "settings.changeSecret": "Change secret",
   "settings.setSecret": "Set secret",
   "settings.showHide": "Show / hide",
   "settings.syncLimit": "Per-connection sync limit",
-  "settings.syncLimitHelp": "Each bank connection may be synced at most N times per window of X hours. Over-limit connections are skipped; the rest still sync. Leave blank (or 0) to disable.",
+  "settings.syncLimitHelp":
+    "Each bank connection may be synced at most N times per window of X hours. Over-limit connections are skipped; the rest still sync. Leave blank (or 0) to disable.",
   "settings.syncMax": "Max syncs per connection",
   "settings.syncWindow": "Window (hours)",
   "settings.initialHistory": "Initial transaction history",
-  "settings.initialHistoryHelp": "How far back Plaid makes transactions available when an account is first linked.",
-  "settings.initialHistoryScope": "This applies to newly linked accounts only. Changing it does not add older transactions to accounts that are already connected.",
-  "settings.initialHistoryBilling": "Requesting deeper history may have billing implications depending on your Plaid plan. Check your Plaid Dashboard before increasing it.",
+  "settings.initialHistoryHelp":
+    "How far back Plaid makes transactions available when an account is first linked.",
+  "settings.initialHistoryScope":
+    "This applies to newly linked accounts only. Changing it does not add older transactions to accounts that are already connected.",
+  "settings.initialHistoryBilling":
+    "Requesting deeper history may have billing implications depending on your Plaid plan. Check your Plaid Dashboard before increasing it.",
   "settings.initialHistoryDays": "Days of history ({min}–{max})",
   "settings.saved": "Saved.",
   "settings.errSecretEmpty": "Registration secret cannot be empty.",
-  "settings.errSyncInvalid": "Sync limit values must be non-negative whole numbers.",
-  "settings.errHistoryInvalid": "Initial history must be a whole number of days between {min} and {max}.",
+  "settings.errSyncInvalid":
+    "Sync limit values must be non-negative whole numbers.",
+  "settings.errHistoryInvalid":
+    "Initial history must be a whole number of days between {min} and {max}.",
   "settings.allProfiles": "All profiles",
-  "settings.allProfilesHelp": "Every user's profiles. As an admin you can remove any of them.",
+  "settings.allProfilesHelp":
+    "Every user's profiles. As an admin you can remove any of them.",
   "settings.noProfiles": "No profiles yet.",
-  "settings.deleteProfileConfirm": "Delete this profile? Its mappings are removed; budget data is kept.",
+  "settings.deleteProfileConfirm":
+    "Delete this profile? Its mappings are removed; budget data is kept.",
 
   // dashboard (landing at /)
   "dashboard.eyebrow": "Overview",
   "dashboard.title": "Your imports",
-  "dashboard.lede": "What came in from your banks, where it went, and when the next sync runs.",
+  "dashboard.lede":
+    "What came in from your banks, where it went, and when the next sync runs.",
   "dashboard.hero.eyebrow": "Imported, last 30 days",
   "dashboard.hero.caption": "transactions delivered to your Actual budgets",
-  "dashboard.hero.noConnections": "Link a bank on the Connections page to start importing.",
+  "dashboard.hero.noConnections":
+    "Link a bank on the Connections page to start importing.",
   "dashboard.hero.window": "{count} in {days} days",
   "dashboard.next.eyebrow": "Next sync",
   "dashboard.next.none": "No sync is scheduled.",
@@ -97,9 +110,11 @@ export const en: Record<string, string> = {
   "dashboard.daily.title": "Imports per day",
   "dashboard.daily.desc": "Transactions imported each day, last 30 days.",
   "dashboard.byConnection.title": "By connection",
-  "dashboard.byConnection.desc": "Where the last 30 days of transactions came from.",
+  "dashboard.byConnection.desc":
+    "Where the last 30 days of transactions came from.",
   "dashboard.syncStatus": "Sync status",
-  "dashboard.syncStatusDesc": "How recently each bank synced, and when it syncs next.",
+  "dashboard.syncStatusDesc":
+    "How recently each bank synced, and when it syncs next.",
   "dashboard.lastSync": "Last sync",
   "dashboard.neverSynced": "Never synced",
   "dashboard.nextSyncCol": "Next sync",
@@ -107,9 +122,11 @@ export const en: Record<string, string> = {
 
   // home: connections
   "home.connections": "Connections",
-  "home.connectionsDesc": "Banks you've linked through Plaid. Syncing pulls new transactions from each connection.",
+  "home.connectionsDesc":
+    "Banks you've linked through Plaid. Syncing pulls new transactions from each connection.",
   "home.profiles": "Profiles",
-  "home.profilesDesc": "A profile points at one Actual budget. Map a connection's accounts to a profile to import into it. One account can feed multiple profiles.",
+  "home.profilesDesc":
+    "A profile points at one Actual budget. Map a connection's accounts to a profile to import into it. One account can feed multiple profiles.",
   "home.noBanks": "No banks linked yet.",
   "home.linkAccount": "Link an account",
   "home.linkAnother": "Link another account",
@@ -118,19 +135,22 @@ export const en: Record<string, string> = {
   "home.relink": "Re-link",
   "home.manageAccounts": "Manage accounts",
   "home.notSyncing": "Not syncing",
-  "home.notSyncingHelp": "This account is no longer shared from your bank, so it won't be synced. Use \"Manage accounts\" to re-add it.",
+  "home.notSyncingHelp":
+    'This account is no longer shared from your bank, so it won\'t be synced. Use "Manage accounts" to re-add it.',
   "home.remove": "Remove",
   "home.account": "Account",
   "home.syncSelected": "Sync selected",
   "home.syncAll": "Sync all",
   "home.newProfile": "New profile",
-  "home.noProfiles": "No profiles yet. Create one to map accounts to an Actual budget.",
+  "home.noProfiles":
+    "No profiles yet. Create one to map accounts to an Actual budget.",
   "home.budget": "budget {id}",
   "home.actualUnreachable": "Could not reach this profile's Actual server.",
   "home.mappedTo": "Mapped to",
   "home.showPending": "Show pending",
   "home.unmapped": "Not mapped",
-  "home.pendingHelp": "When on, transactions that haven't posted yet are imported as uncleared and updated in place once they post. Off (the default) waits until a transaction posts before importing, which avoids duplicates from amount changes like tips or gas holds.",
+  "home.pendingHelp":
+    "When on, transactions that haven't posted yet are imported as uncleared and updated in place once they post. Off (the default) waits until a transaction posts before importing, which avoids duplicates from amount changes like tips or gas holds.",
   // home: client JS
   "home.syncing": "syncing…",
   "home.pickAccount": "Pick at least one account to sync.",
@@ -138,12 +158,15 @@ export const en: Record<string, string> = {
   "home.connSkipped": "Skipped (sync limit reached): retry in ~{minutes} min",
   "home.linkTokenError": "Could not get a link token. Check server logs.",
   "home.plaidExited": "Plaid Link exited: {msg}",
-  "home.removeConfirm": "Remove {institution}? This stops syncing and disconnects from Plaid.",
+  "home.removeConfirm":
+    "Remove {institution}? This stops syncing and disconnects from Plaid.",
   "home.removeFailed": "Could not remove this connection.",
-  "home.accountRemoveConfirm": "Remove {name}? This deletes the account and its mappings. It will return if you re-add it from your bank.",
+  "home.accountRemoveConfirm":
+    "Remove {name}? This deletes the account and its mappings. It will return if you re-add it from your bank.",
   "home.accountRemoveFailed": "Could not remove this account.",
   "home.mappingSaveError": "Could not save mapping. Check server logs.",
-  "home.deleteProfileConfirm": "Delete profile \"{name}\"? Its mappings are removed; transactions already in its budget are kept.",
+  "home.deleteProfileConfirm":
+    'Delete profile "{name}"? Its mappings are removed; transactions already in its budget are kept.',
 
   // profile form
   "profile.newTitle": "New profile",
@@ -155,9 +178,11 @@ export const en: Record<string, string> = {
   "profile.keepBlank": "(leave blank to keep current)",
   "profile.encPassword": "Encryption password",
   "profile.encHelp": "(only if the budget is end-to-end encrypted)",
-  "profile.encHelpEdit": "(only if the budget is end-to-end encrypted; blank keeps current)",
+  "profile.encHelpEdit":
+    "(only if the budget is end-to-end encrypted; blank keeps current)",
   "profile.create": "Create profile",
-  "profile.serverPwDefault": "Leave blank to use the server password from configuration.",
+  "profile.serverPwDefault":
+    "Leave blank to use the server password from configuration.",
   "profile.chooseBudget": "Choose a budget…",
   "profile.loadBudgets": "Load budgets",
   "profile.loadBudgetsFirst": "Load budgets to choose…",
@@ -168,11 +193,13 @@ export const en: Record<string, string> = {
   "profile.errRequired": "Name, server URL and budget id are required.",
   "profile.errServerPw": "Server password is required.",
   "profile.errServerUrl": "Server URL is invalid or not allowed.",
-  "profile.errDuplicate": "You already have a profile for this server and budget.",
+  "profile.errDuplicate":
+    "You already have a profile for this server and budget.",
 
   // schedules
   "schedules.title": "Schedules",
-  "schedules.desc": "Run syncs automatically on a recurring schedule; scheduled runs are tagged in History. Syncing an account updates it in every profile that has it mapped, from a single pull.",
+  "schedules.desc":
+    "Run syncs automatically on a recurring schedule; scheduled runs are tagged in History. Syncing an account updates it in every profile that has it mapped, from a single pull.",
   "schedules.none": "No schedules yet.",
   "schedules.newDesc": "Choose which bank connections to sync and when.",
   "schedules.statusActive": "Active",
@@ -186,7 +213,8 @@ export const en: Record<string, string> = {
   "schedules.needConnections": "Link a bank connection first.",
   "schedules.connections": "Connections",
   "schedules.create": "Create schedule",
-  "schedules.tip": "Each connection is pulled once and fans out to every profile that maps its accounts.",
+  "schedules.tip":
+    "Each connection is pulled once and fans out to every profile that maps its accounts.",
   "schedules.deleteConfirm": "Delete this schedule?",
   // schedule recurrence form
   "schedules.name": "Name",
@@ -204,11 +232,14 @@ export const en: Record<string, string> = {
   "schedules.day.sat": "Sat",
   "schedules.cadence": "{days} at {time} · every {n} week(s)",
   // legacy schedule
-  "schedules.legacy.warning": "This schedule uses the old format and must be updated.",
-  "schedules.legacy.hint": "Edit it to choose days and a time, or delete it and create a new one.",
+  "schedules.legacy.warning":
+    "This schedule uses the old format and must be updated.",
+  "schedules.legacy.hint":
+    "Edit it to choose days and a time, or delete it and create a new one.",
   "schedules.legacy.interval": "Currently runs every {hours}h",
   // banners
-  "banners.schedule_migration_v1": "Schedules have been updated to support day-of-week recurrence. Your existing schedules use the old format — please edit or recreate them.",
+  "banners.schedule_migration_v1":
+    "Schedules have been updated to support day-of-week recurrence. Your existing schedules use the old format — please edit or recreate them.",
 
   // history
   "history.title": "Sync history",
@@ -236,8 +267,10 @@ export const en: Record<string, string> = {
   "register.eyebrow": "New account",
 
   // connection-health banners
-  "health.actualUnreachable": "Can't reach the Actual budget \u201c{name}\u201d. New transactions are waiting and will go in on the next successful sync.",
-  "health.importFailed": "Some transactions couldn't be imported into \u201c{name}\u201d on the last sync.",
+  "health.actualUnreachable":
+    "Can't reach the Actual budget \u201c{name}\u201d. New transactions are waiting and will go in on the next successful sync.",
+  "health.importFailed":
+    "Some transactions couldn't be imported into \u201c{name}\u201d on the last sync.",
   "health.relink": "{name} needs to be reconnected before it can sync again.",
   "health.unknownBank": "A bank",
   "health.fixProfile": "Check the budget",
@@ -246,38 +279,47 @@ export const en: Record<string, string> = {
 
   // connections page
   "connections.eyebrow": "Banks",
-  "connections.emptyHelp": "Link a bank through Plaid, then map its accounts to a budget on the Profiles page.",
+  "connections.emptyHelp":
+    "Link a bank through Plaid, then map its accounts to a budget on the Profiles page.",
   "connections.rateLimit": "{used} of {max} syncs used in the last {hours} h",
   "connections.rateLimitFull": "next sync available {when}",
   "connections.selectBank": "All accounts at this bank",
   "connections.feeds": "feeds {count} budget(s)",
   "connections.notRouted": "not routed to a budget yet",
   "connections.last30": "last 30 days",
-  "schedules.errInvalid": "Pick at least one day, a time, how often it repeats, and a time zone.",
+  "schedules.errInvalid":
+    "Pick at least one day, a time, how often it repeats, and a time zone.",
   "schedules.errNoConnections": "Pick at least one bank for this schedule.",
 
   // errors shown in the app
-  "errors.network": "Couldn't reach the server. Check your connection and try again.",
+  "errors.network":
+    "Couldn't reach the server. Check your connection and try again.",
   "errors.generic": "Something went wrong ({code}). Check the server logs.",
-  "errors.exchange": "Plaid linked the bank, but saving the connection failed. Check the server logs.",
+  "errors.exchange":
+    "Plaid linked the bank, but saving the connection failed. Check the server logs.",
   "errors.refreshAccounts": "Couldn't refresh this bank's accounts from Plaid.",
   "errors.sync": "The sync failed. Check the server logs.",
-  "errors.notFound": "That item no longer exists. It may have been removed in another tab.",
+  "errors.notFound":
+    "That item no longer exists. It may have been removed in another tab.",
   "errors.forbidden": "Only an administrator can do that.",
   "connections.syncDone": "Sync finished: {count} transactions imported.",
-  "connections.syncFailed": "The sync finished with errors ({count} transactions imported). History has the details.",
+  "connections.syncFailed":
+    "The sync finished with errors ({count} transactions imported). History has the details.",
   "oauth.title": "Finishing the link",
-  "oauth.description": "Your bank sent you back. Plaid reopens to finish linking.",
+  "oauth.description":
+    "Your bank sent you back. Plaid reopens to finish linking.",
   "oauth.expired": "This link session has expired.",
   "oauth.back": "Start again from Connections",
   "profiles.eyebrow": "Budgets",
   "profiles.emptyTitle": "No budgets yet",
   "profiles.coverage": "{routed} of {total} accounts routed to this budget",
-  "profiles.formLede": "Which Actual server and budget this profile imports into.",
+  "profiles.formLede":
+    "Which Actual server and budget this profile imports into.",
   "profiles.pickFromList": "Pick from the list instead",
   "schedules.eyebrow": "Automation",
   "schedules.week.title": "The week ahead",
-  "schedules.week.desc": "Every sync your active schedules will run in the next seven days, in your time zone.",
+  "schedules.week.desc":
+    "Every sync your active schedules will run in the next seven days, in your time zone.",
   "schedules.week.today": "Today",
   "schedules.week.none": "No syncs",
   "schedules.list.title": "All schedules",
@@ -287,7 +329,8 @@ export const en: Record<string, string> = {
 
   // history page
   "history.eyebrow": "Activity",
-  "history.lede": "Every sync run, scheduled or by hand, with what each account imported.",
+  "history.lede":
+    "Every sync run, scheduled or by hand, with what each account imported.",
   "history.m.runs": "Runs",
   "history.m.last30": "last 30 days",
   "history.m.transactions": "transactions, last 30 days",
@@ -300,11 +343,14 @@ export const en: Record<string, string> = {
   "history.scopeOf.all": "All accounts",
   "history.scopeOf.selected": "Selected accounts",
   "history.skipped": "skipped",
-  "history.orphans.title": "{count} transaction(s) couldn't be deleted from Actual",
-  "history.orphans.desc": "These pending entries in Actual couldn't be removed automatically. Delete them in Actual, then mark each one done.",
+  "history.orphans.title":
+    "{count} transaction(s) couldn't be deleted from Actual",
+  "history.orphans.desc":
+    "These pending entries in Actual couldn't be removed automatically. Delete them in Actual, then mark each one done.",
   "history.orphans.ack": "I deleted it",
   "history.triggerOf.manual": "Manual",
   "history.triggerOf.scheduled": "Scheduled",
   "settings.eyebrow": "Administration",
-  "settings.lede": "Registration, sync limits, and the history new links ask for. Only administrators see this page.",
+  "settings.lede":
+    "Registration, sync limits, and the history new links ask for. Only administrators see this page.",
 };

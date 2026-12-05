@@ -9,7 +9,9 @@ import path from "node:path";
 // under tsx/esm + node:test. Scheduling logic (due selection, enable/disable, advance)
 // is covered at the DB level; the live tick path is verified manually.
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "plaid-importer-sched-test-"));
+const tmpDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "plaid-importer-sched-test-"),
+);
 
 process.env.APP_URL ??= "http://localhost:8080";
 process.env.APP_USER ??= "test";
@@ -30,7 +32,11 @@ const { db } = await import("../db/client.js");
 const { nextOccurrence } = await import("./recurrence.js");
 
 runMigrations();
-const adminId = users.create({ username: "admin", passwordHash: "x", role: "admin" });
+const adminId = users.create({
+  username: "admin",
+  passwordHash: "x",
+  role: "admin",
+});
 
 // Helper: insert a legacy-format schedule (interval_hours set, days_of_week null)
 function createLegacy(intervalHours: number, nextRunAt: number): number {
@@ -66,7 +72,13 @@ test("listDue selects past-due enabled schedules, excludes future and disabled",
   assert.ok(!dueIds.includes(future));
 
   schedules.setEnabled(due, false);
-  assert.ok(!schedules.listDue(Date.now()).map((s) => s.id).includes(due), "disabled excluded");
+  assert.ok(
+    !schedules
+      .listDue(Date.now())
+      .map((s) => s.id)
+      .includes(due),
+    "disabled excluded",
+  );
 });
 
 test("markRan advances next_run_at and records last_run_at", () => {
@@ -77,7 +89,13 @@ test("markRan advances next_run_at and records last_run_at", () => {
   const s = schedules.getOwned(id, adminId)!;
   assert.equal(s.last_run_at, now);
   assert.ok(s.next_run_at! > now, "next_run_at is in the future");
-  assert.ok(!schedules.listDue(now).map((x) => x.id).includes(id), "no longer due");
+  assert.ok(
+    !schedules
+      .listDue(now)
+      .map((x) => x.id)
+      .includes(id),
+    "no longer due",
+  );
 });
 
 test("legacy schedule: advance uses interval_hours", () => {
@@ -90,7 +108,10 @@ test("legacy schedule: advance uses interval_hours", () => {
   const next = now + s.interval_hours! * 3_600_000;
   schedules.markRan(legacyId, now, next);
   const after = schedules.getOwned(legacyId, adminId)!;
-  assert.ok(Math.abs(after.next_run_at! - (now + 6 * 3_600_000)) < 1000, "advanced by 6h");
+  assert.ok(
+    Math.abs(after.next_run_at! - (now + 6 * 3_600_000)) < 1000,
+    "advanced by 6h",
+  );
 });
 
 test("new-format schedule: isLegacy flag is false", () => {
@@ -121,13 +142,21 @@ test("update migrates legacy to new format", () => {
 });
 
 test("a run started with triggeredBy=scheduled is recorded as scheduled", () => {
-  const runId = syncRuns.start({ triggeredBy: "scheduled", scope: "selected", ownerUserId: adminId });
+  const runId = syncRuns.start({
+    triggeredBy: "scheduled",
+    scope: "selected",
+    ownerUserId: adminId,
+  });
   syncRuns.finish({ id: runId, status: "success", totalImported: 0 });
   assert.equal(syncRuns.get(runId)?.triggered_by, "scheduled");
 });
 
 test("schedules are owner-scoped", () => {
-  const other = users.create({ username: "other2", passwordHash: "x", role: "member" });
+  const other = users.create({
+    username: "other2",
+    passwordHash: "x",
+    role: "member",
+  });
   const id = createNew(Date.now());
   assert.ok(schedules.getOwned(id, adminId));
   assert.equal(schedules.getOwned(id, other), undefined);

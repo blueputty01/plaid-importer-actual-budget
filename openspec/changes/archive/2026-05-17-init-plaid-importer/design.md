@@ -38,6 +38,7 @@ Chose **Node over Go**. Driver: `@actual-app/api` is JS-only and embeds a CRDT e
 Chose **TypeScript over plain JS**. Marginal setup cost (a `tsconfig.json` and `tsx`), large refactoring payoff. The existing reference (`source/actualplaid/`) is plain JS — but it is reference, not foundation.
 
 **Alternatives considered:**
+
 - Go + Node sidecar — two runtimes, JSON contract, harder to deploy.
 - Go + reimplementing Actual's CRDT sync — multi-month project, ongoing upstream tracking.
 - Bun / Deno — too new for the boring-tech bar; offers nothing this project needs.
@@ -51,6 +52,7 @@ Chose **Eta** for templating. Closest mental model to Go's `html/template` (stri
 Chose **HTMX** for interactivity. Form posts return HTML partials; "Sync" replaces a row inline. No SPA, no client-side state.
 
 **Alternatives considered:**
+
 - Hono — newer and pleasant; rejected for "boring tech, well-trodden path" reasons.
 - `@kitajs/html` (JSX templates) — type-safe and very nice, rejected because the owner picked Eta in the explore phase for a simpler mental model.
 - Plain server-rendered pages with no HTMX — fine, but the "sync this row, update inline" UX is exactly HTMX's strength and costs nothing to add.
@@ -62,6 +64,7 @@ Single SQLite database file under `./data/plaid-importer.db`. `better-sqlite3` i
 Migrations are hand-rolled SQL files in `src/db/migrations/`, applied at boot by a small runner that tracks applied versions in a `schema_migrations` table. No external migration tool — the scale of this project does not warrant one.
 
 **Alternatives considered:**
+
 - `sqlite3` (async) — extra ceremony, no perceptible benefit at this scale.
 - Postgres — overkill for a single-user app; SQLite backup is `cp`.
 - Drizzle / Prisma — too much abstraction for a few hundred lines of SQL; raw queries are clearer.
@@ -93,6 +96,7 @@ The library wants `init` + `downloadBudget` before use and `sync` + `shutdown` a
 - **D) Child process per sync.** Spawn a Node subprocess that does init/work/shutdown then exits. Maximally isolated. Rejected as overkill — the in-process per-sync pattern already gives us clean state per invocation without the IPC overhead.
 
 **When to revisit A:**
+
 - Per-click latency feels bad in practice (likely indicates Actual server latency, not init cost — fix upstream).
 - Scheduled sync is added at high frequency (e.g. every 5 minutes) and per-run boot cost starts to dominate.
 - The library evolves to make singleton use materially safer (e.g. exposes a documented "reload from server" call).
@@ -108,6 +112,7 @@ The library wants `init` + `downloadBudget` before use and `sync` + `shutdown` a
 The one edge case is **session expiry during the OAuth flow** (some banks take 60–90 seconds at their login screen). The auth middleware handles this generically: on a request without a valid session, redirect to `/login?next=<original-url-encoded>`, and on successful login redirect to the `next` URL (validated to be a same-origin path). This pattern applies to OAuth-return like any other authenticated route.
 
 **Alternatives considered:**
+
 - No auth (LAN trust) — vetoed because the app is now publicly accessible behind a reverse proxy.
 - Per-user accounts in the DB — premature given the explicit single-user scope.
 - Reverse-proxy basic auth only — fine as defense-in-depth, but the app must be safe naked since reverse-proxy config drift is a real failure mode.
@@ -129,7 +134,7 @@ Implementation lives in `src/crypto/tokens.ts` and is the only module that handl
 
 ### D9. Directory structure: domains under `src/`, no `internal/`
 
-Node has no `internal/` enforcement, but the *shape* of the proposed structure mirrors what the Go version would have used:
+Node has no `internal/` enforcement, but the _shape_ of the proposed structure mirrors what the Go version would have used:
 
 ```
 src/

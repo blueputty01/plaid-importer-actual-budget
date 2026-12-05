@@ -28,7 +28,8 @@ export const es: Record<string, string> = {
   "login.password": "Contraseña",
   "login.submit": "Iniciar sesión",
   "register.title": "Registrarse",
-  "register.firstAdmin": "Aún no hay usuarios: la primera cuenta será la administradora.",
+  "register.firstAdmin":
+    "Aún no hay usuarios: la primera cuenta será la administradora.",
   "register.secret": "Secreto de registro",
   "register.submit": "Crear cuenta",
   "register.haveAccount": "¿Ya tienes una cuenta? Inicia sesión",
@@ -42,37 +43,50 @@ export const es: Record<string, string> = {
   // settings
   "settings.title": "Ajustes",
   "settings.regSecret": "Secreto de registro",
-  "settings.regSecretHelp": "Los nuevos usuarios deben indicar este secreto para registrarse. Compártelo solo con personas que quieras invitar.",
+  "settings.regSecretHelp":
+    "Los nuevos usuarios deben indicar este secreto para registrarse. Compártelo solo con personas que quieras invitar.",
   "settings.currentSecret": "Secreto actual",
-  "settings.noSecret": "Aún no hay un secreto: el registro está cerrado a nuevos miembros hasta que configures uno.",
+  "settings.noSecret":
+    "Aún no hay un secreto: el registro está cerrado a nuevos miembros hasta que configures uno.",
   "settings.changeSecret": "Cambiar secreto",
   "settings.setSecret": "Configurar secreto",
   "settings.showHide": "Mostrar / ocultar",
   "settings.syncLimit": "Límite de sincronización por conexión",
-  "settings.syncLimitHelp": "Cada conexión bancaria puede sincronizarse como máximo N veces por ventana de X horas. Las conexiones que superen el límite se omiten; las demás se sincronizan. Deja en blanco (o 0) para desactivar.",
+  "settings.syncLimitHelp":
+    "Cada conexión bancaria puede sincronizarse como máximo N veces por ventana de X horas. Las conexiones que superen el límite se omiten; las demás se sincronizan. Deja en blanco (o 0) para desactivar.",
   "settings.syncMax": "Máx. sincronizaciones por conexión",
   "settings.syncWindow": "Ventana (horas)",
   "settings.initialHistory": "Historial inicial de transacciones",
-  "settings.initialHistoryHelp": "Cuánto historial pone Plaid a disposición cuando se vincula una cuenta por primera vez.",
-  "settings.initialHistoryScope": "Se aplica solo a las cuentas vinculadas a partir de ahora. Cambiarlo no añade transacciones más antiguas a las cuentas ya conectadas.",
-  "settings.initialHistoryBilling": "Solicitar más historial puede tener implicaciones de facturación según tu plan de Plaid. Consulta tu Plaid Dashboard antes de aumentarlo.",
+  "settings.initialHistoryHelp":
+    "Cuánto historial pone Plaid a disposición cuando se vincula una cuenta por primera vez.",
+  "settings.initialHistoryScope":
+    "Se aplica solo a las cuentas vinculadas a partir de ahora. Cambiarlo no añade transacciones más antiguas a las cuentas ya conectadas.",
+  "settings.initialHistoryBilling":
+    "Solicitar más historial puede tener implicaciones de facturación según tu plan de Plaid. Consulta tu Plaid Dashboard antes de aumentarlo.",
   "settings.initialHistoryDays": "Días de historial ({min}–{max})",
   "settings.saved": "Guardado.",
   "settings.errSecretEmpty": "El secreto de registro no puede estar vacío.",
-  "settings.errSyncInvalid": "Los valores del límite deben ser números enteros no negativos.",
-  "settings.errHistoryInvalid": "El historial inicial debe ser un número entero de días entre {min} y {max}.",
+  "settings.errSyncInvalid":
+    "Los valores del límite deben ser números enteros no negativos.",
+  "settings.errHistoryInvalid":
+    "El historial inicial debe ser un número entero de días entre {min} y {max}.",
   "settings.allProfiles": "Todos los perfiles",
-  "settings.allProfilesHelp": "Los perfiles de todos los usuarios. Como administrador puedes eliminar cualquiera.",
+  "settings.allProfilesHelp":
+    "Los perfiles de todos los usuarios. Como administrador puedes eliminar cualquiera.",
   "settings.noProfiles": "Aún no hay perfiles.",
-  "settings.deleteProfileConfirm": "¿Eliminar este perfil? Se eliminan sus asignaciones; los datos del presupuesto se conservan.",
+  "settings.deleteProfileConfirm":
+    "¿Eliminar este perfil? Se eliminan sus asignaciones; los datos del presupuesto se conservan.",
 
   // dashboard (landing at /)
   "dashboard.eyebrow": "Resumen",
   "dashboard.title": "Tus importaciones",
-  "dashboard.lede": "Qué llegó de tus bancos, a dónde fue y cuándo es la próxima sincronización.",
+  "dashboard.lede":
+    "Qué llegó de tus bancos, a dónde fue y cuándo es la próxima sincronización.",
   "dashboard.hero.eyebrow": "Importadas, últimos 30 días",
-  "dashboard.hero.caption": "transacciones entregadas a tus presupuestos de Actual",
-  "dashboard.hero.noConnections": "Vincula un banco en la página Conexiones para empezar a importar.",
+  "dashboard.hero.caption":
+    "transacciones entregadas a tus presupuestos de Actual",
+  "dashboard.hero.noConnections":
+    "Vincula un banco en la página Conexiones para empezar a importar.",
   "dashboard.hero.window": "{count} en {days} días",
   "dashboard.next.eyebrow": "Próxima sincronización",
   "dashboard.next.none": "No hay ninguna sincronización programada.",
@@ -82,7 +96,8 @@ export const es: Record<string, string> = {
   "dashboard.relinkAlert": "{count} conexión(es) requieren revinculación",
   "dashboard.noConnections": "Aún no hay conexiones",
   "dashboard.profiles": "Presupuestos",
-  "dashboard.profilesDetail": "presupuestos de Actual que reciben transacciones",
+  "dashboard.profilesDetail":
+    "presupuestos de Actual que reciben transacciones",
   "dashboard.noProfiles": "Aún no hay perfiles",
   "dashboard.routed": "Cuentas enlazadas",
   "dashboard.routedValue": "{routed} de {total}",
@@ -97,9 +112,11 @@ export const es: Record<string, string> = {
   "dashboard.daily.title": "Importaciones por día",
   "dashboard.daily.desc": "Transacciones importadas cada día, últimos 30 días.",
   "dashboard.byConnection.title": "Por conexión",
-  "dashboard.byConnection.desc": "De dónde vinieron las transacciones de los últimos 30 días.",
+  "dashboard.byConnection.desc":
+    "De dónde vinieron las transacciones de los últimos 30 días.",
   "dashboard.syncStatus": "Estado de sincronización",
-  "dashboard.syncStatusDesc": "Qué tan reciente es la última sincronización de cada banco y cuándo es la próxima.",
+  "dashboard.syncStatusDesc":
+    "Qué tan reciente es la última sincronización de cada banco y cuándo es la próxima.",
   "dashboard.lastSync": "Última sincronización",
   "dashboard.neverSynced": "Nunca sincronizado",
   "dashboard.nextSyncCol": "Próxima sincronización",
@@ -107,9 +124,11 @@ export const es: Record<string, string> = {
 
   // home: connections
   "home.connections": "Conexiones",
-  "home.connectionsDesc": "Bancos que has vinculado mediante Plaid. La sincronización importa las transacciones nuevas de cada conexión.",
+  "home.connectionsDesc":
+    "Bancos que has vinculado mediante Plaid. La sincronización importa las transacciones nuevas de cada conexión.",
   "home.profiles": "Perfiles",
-  "home.profilesDesc": "Un perfil apunta a un presupuesto de Actual. Asigna las cuentas de una conexión a un perfil para importarlas; una cuenta puede alimentar varios perfiles.",
+  "home.profilesDesc":
+    "Un perfil apunta a un presupuesto de Actual. Asigna las cuentas de una conexión a un perfil para importarlas; una cuenta puede alimentar varios perfiles.",
   "home.noBanks": "Aún no hay bancos vinculados.",
   "home.linkAccount": "Vincular una cuenta",
   "home.linkAnother": "Vincular otra cuenta",
@@ -118,32 +137,42 @@ export const es: Record<string, string> = {
   "home.relink": "Revincular",
   "home.manageAccounts": "Administrar cuentas",
   "home.notSyncing": "No se sincroniza",
-  "home.notSyncingHelp": "Esta cuenta ya no se comparte desde tu banco, por lo que no se sincronizará. Usa \"Administrar cuentas\" para volver a agregarla.",
+  "home.notSyncingHelp":
+    'Esta cuenta ya no se comparte desde tu banco, por lo que no se sincronizará. Usa "Administrar cuentas" para volver a agregarla.',
   "home.remove": "Quitar",
   "home.account": "Cuenta",
   "home.syncSelected": "Sincronizar seleccionadas",
   "home.syncAll": "Sincronizar todo",
   "home.newProfile": "Nuevo perfil",
-  "home.noProfiles": "Aún no hay perfiles. Crea uno para asignar cuentas a un presupuesto de Actual.",
+  "home.noProfiles":
+    "Aún no hay perfiles. Crea uno para asignar cuentas a un presupuesto de Actual.",
   "home.budget": "presupuesto {id}",
-  "home.actualUnreachable": "No se pudo conectar con el servidor de Actual de este perfil.",
+  "home.actualUnreachable":
+    "No se pudo conectar con el servidor de Actual de este perfil.",
   "home.mappedTo": "Asignada a",
   "home.showPending": "Mostrar pendientes",
   "home.unmapped": "Sin asignar",
-  "home.pendingHelp": "Cuando está activado, las transacciones que aún no se han confirmado se importan como no conciliadas y se actualizan en su lugar al confirmarse. Desactivado (predeterminado) espera a que la transacción se confirme antes de importarla, lo que evita duplicados por cambios de importe como propinas o retenciones de gasolina.",
+  "home.pendingHelp":
+    "Cuando está activado, las transacciones que aún no se han confirmado se importan como no conciliadas y se actualizan en su lugar al confirmarse. Desactivado (predeterminado) espera a que la transacción se confirme antes de importarla, lo que evita duplicados por cambios de importe como propinas o retenciones de gasolina.",
   // home: client JS
   "home.syncing": "sincronizando…",
   "home.pickAccount": "Elige al menos una cuenta para sincronizar.",
   "home.connImported": "Importadas {count} transacción(es)",
-  "home.connSkipped": "Omitida (límite de sincronización alcanzado): reintenta en ~{minutes} min",
-  "home.linkTokenError": "No se pudo obtener un token de vinculación. Revisa los registros del servidor.",
+  "home.connSkipped":
+    "Omitida (límite de sincronización alcanzado): reintenta en ~{minutes} min",
+  "home.linkTokenError":
+    "No se pudo obtener un token de vinculación. Revisa los registros del servidor.",
   "home.plaidExited": "Plaid Link se cerró: {msg}",
-  "home.removeConfirm": "¿Quitar {institution}? Esto detiene la sincronización y se desconecta de Plaid.",
+  "home.removeConfirm":
+    "¿Quitar {institution}? Esto detiene la sincronización y se desconecta de Plaid.",
   "home.removeFailed": "No se pudo quitar esta conexión.",
-  "home.accountRemoveConfirm": "¿Quitar {name}? Esto elimina la cuenta y sus asignaciones. Volverá si la añades de nuevo desde tu banco.",
+  "home.accountRemoveConfirm":
+    "¿Quitar {name}? Esto elimina la cuenta y sus asignaciones. Volverá si la añades de nuevo desde tu banco.",
   "home.accountRemoveFailed": "No se pudo quitar esta cuenta.",
-  "home.mappingSaveError": "No se pudo guardar la asignación. Revisa los registros del servidor.",
-  "home.deleteProfileConfirm": "¿Eliminar el perfil \"{name}\"? Se eliminan sus asignaciones; las transacciones ya presentes en su presupuesto se conservan.",
+  "home.mappingSaveError":
+    "No se pudo guardar la asignación. Revisa los registros del servidor.",
+  "home.deleteProfileConfirm":
+    '¿Eliminar el perfil "{name}"? Se eliminan sus asignaciones; las transacciones ya presentes en su presupuesto se conservan.',
 
   // profile form
   "profile.newTitle": "Nuevo perfil",
@@ -154,25 +183,33 @@ export const es: Record<string, string> = {
   "profile.serverPassword": "Contraseña del servidor",
   "profile.keepBlank": "(déjalo en blanco para mantener la actual)",
   "profile.encPassword": "Contraseña de cifrado",
-  "profile.encHelp": "(solo si el presupuesto está cifrado de extremo a extremo)",
-  "profile.encHelpEdit": "(solo si el presupuesto está cifrado de extremo a extremo; en blanco mantiene la actual)",
+  "profile.encHelp":
+    "(solo si el presupuesto está cifrado de extremo a extremo)",
+  "profile.encHelpEdit":
+    "(solo si el presupuesto está cifrado de extremo a extremo; en blanco mantiene la actual)",
   "profile.create": "Crear perfil",
-  "profile.serverPwDefault": "Déjalo en blanco para usar la contraseña del servidor de la configuración.",
+  "profile.serverPwDefault":
+    "Déjalo en blanco para usar la contraseña del servidor de la configuración.",
   "profile.chooseBudget": "Elige un presupuesto…",
   "profile.loadBudgets": "Cargar presupuestos",
   "profile.loadBudgetsFirst": "Carga los presupuestos para elegir…",
   "profile.enterManually": "Introducir el Sync ID manualmente",
   "profile.budgetsLoading": "Cargando presupuestos…",
-  "profile.budgetsError": "No se pudieron cargar los presupuestos: introduce el Sync ID manualmente.",
+  "profile.budgetsError":
+    "No se pudieron cargar los presupuestos: introduce el Sync ID manualmente.",
   "profile.serverDetails": "Servidor de Actual",
-  "profile.errRequired": "El nombre, la URL del servidor y el ID del presupuesto son obligatorios.",
+  "profile.errRequired":
+    "El nombre, la URL del servidor y el ID del presupuesto son obligatorios.",
   "profile.errServerPw": "La contraseña del servidor es obligatoria.",
-  "profile.errServerUrl": "La URL del servidor no es válida o no está permitida.",
-  "profile.errDuplicate": "Ya tienes un perfil para este servidor y presupuesto.",
+  "profile.errServerUrl":
+    "La URL del servidor no es válida o no está permitida.",
+  "profile.errDuplicate":
+    "Ya tienes un perfil para este servidor y presupuesto.",
 
   // schedules
   "schedules.title": "Programaciones",
-  "schedules.desc": "Ejecuta sincronizaciones automáticamente en una programación recurrente; las ejecuciones programadas se etiquetan en el Historial. Sincronizar una cuenta la actualiza en todos los perfiles que la tienen asignada, con una sola descarga.",
+  "schedules.desc":
+    "Ejecuta sincronizaciones automáticamente en una programación recurrente; las ejecuciones programadas se etiquetan en el Historial. Sincronizar una cuenta la actualiza en todos los perfiles que la tienen asignada, con una sola descarga.",
   "schedules.none": "Aún no hay programaciones.",
   "schedules.newDesc": "Elige qué conexiones bancarias sincronizar y cuándo.",
   "schedules.statusActive": "Activa",
@@ -186,14 +223,17 @@ export const es: Record<string, string> = {
   "schedules.needConnections": "Vincula una conexión bancaria primero.",
   "schedules.connections": "Conexiones",
   "schedules.create": "Crear programación",
-  "schedules.tip": "Cada conexión se descarga una vez y se reparte a todos los perfiles que asignan sus cuentas.",
+  "schedules.tip":
+    "Cada conexión se descarga una vez y se reparte a todos los perfiles que asignan sus cuentas.",
   "schedules.deleteConfirm": "¿Eliminar esta programación?",
   // schedule recurrence form
   "schedules.name": "Nombre",
-  "schedules.namePlaceholder": "Opcional — usa los nombres de las conexiones por defecto",
+  "schedules.namePlaceholder":
+    "Opcional — usa los nombres de las conexiones por defecto",
   "schedules.days": "Días",
   "schedules.timezone": "Zona horaria",
-  "schedules.timezoneHelp": "Detectada automáticamente — verifica si es incorrecta.",
+  "schedules.timezoneHelp":
+    "Detectada automáticamente — verifica si es incorrecta.",
   "schedules.repeatWeeksUnit": "semana(s)",
   "schedules.day.sun": "Dom",
   "schedules.day.mon": "Lun",
@@ -204,11 +244,14 @@ export const es: Record<string, string> = {
   "schedules.day.sat": "Sáb",
   "schedules.cadence": "{days} a las {time} · cada {n} semana(s)",
   // legacy schedule
-  "schedules.legacy.warning": "Esta programación usa el formato antiguo y debe actualizarse.",
-  "schedules.legacy.hint": "Edítala para elegir días y hora, o elimínala y crea una nueva.",
+  "schedules.legacy.warning":
+    "Esta programación usa el formato antiguo y debe actualizarse.",
+  "schedules.legacy.hint":
+    "Edítala para elegir días y hora, o elimínala y crea una nueva.",
   "schedules.legacy.interval": "Actualmente se ejecuta cada {hours} h",
   // banners
-  "banners.schedule_migration_v1": "Las programaciones han sido actualizadas para admitir recurrencia por día de la semana. Tus programaciones existentes usan el formato antiguo — edítalas o vuelve a crearlas.",
+  "banners.schedule_migration_v1":
+    "Las programaciones han sido actualizadas para admitir recurrencia por día de la semana. Tus programaciones existentes usan el formato antiguo — edítalas o vuelve a crearlas.",
 
   // history
   "history.title": "Historial de sincronización",
@@ -219,7 +262,8 @@ export const es: Record<string, string> = {
   "history.failure": "fallida",
   "history.running": "en curso",
   "history.perAccount": "resultados por cuenta",
-  "history.noResults": "No se registraron resultados por cuenta en esta ejecución.",
+  "history.noResults":
+    "No se registraron resultados por cuenta en esta ejecución.",
   "history.reason": "Motivo",
 
   // insights (shared data marks)
@@ -236,8 +280,10 @@ export const es: Record<string, string> = {
   "register.eyebrow": "Cuenta nueva",
 
   // connection-health banners
-  "health.actualUnreachable": "No se puede conectar con el presupuesto de Actual \u201c{name}\u201d. Las transacciones nuevas esperan y entrarán en la próxima sincronización correcta.",
-  "health.importFailed": "Algunas transacciones no se pudieron importar en \u201c{name}\u201d en la última sincronización.",
+  "health.actualUnreachable":
+    "No se puede conectar con el presupuesto de Actual \u201c{name}\u201d. Las transacciones nuevas esperan y entrarán en la próxima sincronización correcta.",
+  "health.importFailed":
+    "Algunas transacciones no se pudieron importar en \u201c{name}\u201d en la última sincronización.",
   "health.relink": "{name} debe volver a conectarse para poder sincronizar.",
   "health.unknownBank": "Un banco",
   "health.fixProfile": "Revisar el presupuesto",
@@ -246,38 +292,53 @@ export const es: Record<string, string> = {
 
   // connections page
   "connections.eyebrow": "Bancos",
-  "connections.emptyHelp": "Vincula un banco con Plaid y luego asigna sus cuentas a un presupuesto en la página Perfiles.",
-  "connections.rateLimit": "{used} de {max} sincronizaciones usadas en las últimas {hours} h",
+  "connections.emptyHelp":
+    "Vincula un banco con Plaid y luego asigna sus cuentas a un presupuesto en la página Perfiles.",
+  "connections.rateLimit":
+    "{used} de {max} sincronizaciones usadas en las últimas {hours} h",
   "connections.rateLimitFull": "próxima sincronización disponible {when}",
   "connections.selectBank": "Todas las cuentas de este banco",
   "connections.feeds": "alimenta {count} presupuesto(s)",
   "connections.notRouted": "aún sin asignar a un presupuesto",
   "connections.last30": "últimos 30 días",
-  "schedules.errInvalid": "Elige al menos un día, una hora, cada cuánto se repite y una zona horaria.",
-  "schedules.errNoConnections": "Elige al menos un banco para esta programación.",
+  "schedules.errInvalid":
+    "Elige al menos un día, una hora, cada cuánto se repite y una zona horaria.",
+  "schedules.errNoConnections":
+    "Elige al menos un banco para esta programación.",
 
   // errors shown in the app
-  "errors.network": "No se pudo contactar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
-  "errors.generic": "Algo salió mal ({code}). Revisa los registros del servidor.",
-  "errors.exchange": "Plaid vinculó el banco, pero no se pudo guardar la conexión. Revisa los registros del servidor.",
-  "errors.refreshAccounts": "No se pudieron actualizar las cuentas de este banco desde Plaid.",
+  "errors.network":
+    "No se pudo contactar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+  "errors.generic":
+    "Algo salió mal ({code}). Revisa los registros del servidor.",
+  "errors.exchange":
+    "Plaid vinculó el banco, pero no se pudo guardar la conexión. Revisa los registros del servidor.",
+  "errors.refreshAccounts":
+    "No se pudieron actualizar las cuentas de este banco desde Plaid.",
   "errors.sync": "La sincronización falló. Revisa los registros del servidor.",
-  "errors.notFound": "Ese elemento ya no existe. Puede que se haya eliminado en otra pestaña.",
+  "errors.notFound":
+    "Ese elemento ya no existe. Puede que se haya eliminado en otra pestaña.",
   "errors.forbidden": "Solo un administrador puede hacer eso.",
-  "connections.syncDone": "Sincronización terminada: {count} transacciones importadas.",
-  "connections.syncFailed": "La sincronización terminó con errores ({count} transacciones importadas). El historial tiene los detalles.",
+  "connections.syncDone":
+    "Sincronización terminada: {count} transacciones importadas.",
+  "connections.syncFailed":
+    "La sincronización terminó con errores ({count} transacciones importadas). El historial tiene los detalles.",
   "oauth.title": "Terminando la vinculación",
-  "oauth.description": "Tu banco te devolvió aquí. Plaid se vuelve a abrir para terminar.",
+  "oauth.description":
+    "Tu banco te devolvió aquí. Plaid se vuelve a abrir para terminar.",
   "oauth.expired": "Esta sesión de vinculación ha caducado.",
   "oauth.back": "Empezar de nuevo desde Conexiones",
   "profiles.eyebrow": "Presupuestos",
   "profiles.emptyTitle": "Aún no hay presupuestos",
-  "profiles.coverage": "{routed} de {total} cuentas enlazadas a este presupuesto",
-  "profiles.formLede": "El servidor de Actual y el presupuesto en que importa este perfil.",
+  "profiles.coverage":
+    "{routed} de {total} cuentas enlazadas a este presupuesto",
+  "profiles.formLede":
+    "El servidor de Actual y el presupuesto en que importa este perfil.",
   "profiles.pickFromList": "Elegir de la lista",
   "schedules.eyebrow": "Automatización",
   "schedules.week.title": "La semana que viene",
-  "schedules.week.desc": "Cada sincronización que harán tus programaciones activas en los próximos siete días, en tu zona horaria.",
+  "schedules.week.desc":
+    "Cada sincronización que harán tus programaciones activas en los próximos siete días, en tu zona horaria.",
   "schedules.week.today": "Hoy",
   "schedules.week.none": "Sin sincronizaciones",
   "schedules.list.title": "Todas las programaciones",
@@ -287,7 +348,8 @@ export const es: Record<string, string> = {
 
   // history page
   "history.eyebrow": "Actividad",
-  "history.lede": "Cada sincronización, programada o manual, con lo que importó cada cuenta.",
+  "history.lede":
+    "Cada sincronización, programada o manual, con lo que importó cada cuenta.",
   "history.m.runs": "Ejecuciones",
   "history.m.last30": "últimos 30 días",
   "history.m.transactions": "transacciones, últimos 30 días",
@@ -300,11 +362,14 @@ export const es: Record<string, string> = {
   "history.scopeOf.all": "Todas las cuentas",
   "history.scopeOf.selected": "Cuentas seleccionadas",
   "history.skipped": "omitida",
-  "history.orphans.title": "{count} transacción(es) no se pudieron borrar de Actual",
-  "history.orphans.desc": "Estas entradas pendientes en Actual no se pudieron eliminar automáticamente. Bórralas en Actual y marca cada una como hecha.",
+  "history.orphans.title":
+    "{count} transacción(es) no se pudieron borrar de Actual",
+  "history.orphans.desc":
+    "Estas entradas pendientes en Actual no se pudieron eliminar automáticamente. Bórralas en Actual y marca cada una como hecha.",
   "history.orphans.ack": "Ya la borré",
   "history.triggerOf.manual": "Manual",
   "history.triggerOf.scheduled": "Programada",
   "settings.eyebrow": "Administración",
-  "settings.lede": "Registro, límites de sincronización y el historial que piden los nuevos vínculos. Solo los administradores ven esta página.",
+  "settings.lede":
+    "Registro, límites de sincronización y el historial que piden los nuevos vínculos. Solo los administradores ven esta página.",
 };

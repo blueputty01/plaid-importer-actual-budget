@@ -16,9 +16,11 @@ The app is single-user: one credential comes from `APP_USER`/`APP_PASSWORD` env 
 ## Capabilities
 
 ### New Capabilities
+
 - `user-management`: user accounts, roles (admin/member), registration gated by an admin-set secret with first-user bootstrap, and the admin settings page for managing that secret.
 
 ### Modified Capabilities
+
 - `auth`: credentials move from a single env pair to per-user DB records with bcrypt; the session carries `user_id`; login validates against the `users` table; the env credential becomes a one-time seed rather than the source of truth.
 - `plaid-link`: linked items gain an `owner_user_id`; listing, mapping, and removal SHALL be scoped to the owning user.
 

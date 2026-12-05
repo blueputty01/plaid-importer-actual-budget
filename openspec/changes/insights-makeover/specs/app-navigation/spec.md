@@ -127,25 +127,31 @@ in place rather than reloading the document, and failures SHALL be shown as
 notices on the page rather than browser alert dialogs.
 
 #### Scenario: Deep link opens the right page
+
 - **WHEN** a signed-in user opens `/schedules/new` directly
 - **THEN** the application opens on the schedule creation page
 
 #### Scenario: Tab switch without reload
+
 - **WHEN** a signed-in user selects the History tab from the Overview
 - **THEN** the History page shows, the URL becomes `/history`, and the document is not reloaded
 
 #### Scenario: Back button
+
 - **WHEN** the user then presses the browser's back button
 - **THEN** the Overview shows again
 
 #### Scenario: Action updates in place
+
 - **WHEN** a user changes an account's "Mapped to" selection on the Profiles page
 - **THEN** the mapping is saved and the page's coverage figure updates without a document reload
 
 #### Scenario: Failure is a notice
+
 - **WHEN** a sync request fails
 - **THEN** the page shows an error notice describing the failure and no alert dialog opens
 
 #### Scenario: Session expired while using the app
+
 - **WHEN** the application's data request is rejected because the session has expired
 - **THEN** the browser is sent to the sign-in page with the current page as the return destination

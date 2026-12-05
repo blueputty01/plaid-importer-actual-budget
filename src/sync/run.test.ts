@@ -10,7 +10,9 @@ test("pulledItemsNeedingMarker: marks pulled connections with no recorded result
   const errored = new Set(["A"]);
   const withResults = new Set(["B"]);
 
-  assert.deepEqual(pulledItemsNeedingMarker(targets, errored, withResults), ["C"]);
+  assert.deepEqual(pulledItemsNeedingMarker(targets, errored, withResults), [
+    "C",
+  ]);
 });
 
 test("pulledItemsNeedingMarker: none needed when every pulled item already recorded", () => {
@@ -21,8 +23,8 @@ test("pulledItemsNeedingMarker: none needed when every pulled item already recor
 });
 
 test("pulledItemsNeedingMarker: all no-op pulls need markers", () => {
-  assert.deepEqual(
-    pulledItemsNeedingMarker(["A", "B"], new Set(), new Set()),
-    ["A", "B"],
-  );
+  assert.deepEqual(pulledItemsNeedingMarker(["A", "B"], new Set(), new Set()), [
+    "A",
+    "B",
+  ]);
 });

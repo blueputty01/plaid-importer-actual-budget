@@ -16,9 +16,18 @@ export type HealthIncident = {
 const UNREACHABLE = "actual_unreachable";
 
 export function healthIncidents(
-  latest: { profile_id: number | null; sync_run_id: number; status: string; reason: string | null }[],
+  latest: {
+    profile_id: number | null;
+    sync_run_id: number;
+    status: string;
+    reason: string | null;
+  }[],
   profiles: { id: number; name: string }[],
-  relinkItems: { id: string; institution_name: string | null; updated_at: number }[],
+  relinkItems: {
+    id: string;
+    institution_name: string | null;
+    updated_at: number;
+  }[],
   unknownBank: string,
 ): HealthIncident[] {
   const names = new Map(profiles.map((p) => [p.id, p.name]));
@@ -27,7 +36,10 @@ export function healthIncidents(
     if (r.profile_id === null || r.status !== "failure") continue;
     const seen = failures.get(r.profile_id);
     const unreachable = (r.reason ?? "").startsWith(UNREACHABLE);
-    failures.set(r.profile_id, { runId: r.sync_run_id, unreachable: (seen?.unreachable ?? false) || unreachable });
+    failures.set(r.profile_id, {
+      runId: r.sync_run_id,
+      unreachable: (seen?.unreachable ?? false) || unreachable,
+    });
   }
 
   const unreachable: HealthIncident[] = [];
@@ -35,8 +47,18 @@ export function healthIncidents(
   for (const [profileId, f] of failures) {
     const subject = names.get(profileId);
     if (subject === undefined) continue;
-    if (f.unreachable) unreachable.push({ kind: "actual_unreachable", key: `health:actual:${profileId}:${f.runId}`, subject });
-    else failed.push({ kind: "import_failed", key: `health:import:${profileId}:${f.runId}`, subject });
+    if (f.unreachable)
+      unreachable.push({
+        kind: "actual_unreachable",
+        key: `health:actual:${profileId}:${f.runId}`,
+        subject,
+      });
+    else
+      failed.push({
+        kind: "import_failed",
+        key: `health:import:${profileId}:${f.runId}`,
+        subject,
+      });
   }
   const relink = relinkItems.map((i) => ({
     kind: "relink" as const,

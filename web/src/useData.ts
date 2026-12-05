@@ -4,9 +4,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "./api";
 
-export type DataState<T> = { data: T | null; error: string | null; loading: boolean; reload: () => Promise<void>; set: (d: T) => void };
+export type DataState<T> = {
+  data: T | null;
+  error: string | null;
+  loading: boolean;
+  reload: () => Promise<void>;
+  set: (d: T) => void;
+};
 
-export function useData<T>(load: () => Promise<T>, deps: readonly unknown[] = []): DataState<T> {
+export function useData<T>(
+  load: () => Promise<T>,
+  deps: readonly unknown[] = [],
+): DataState<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

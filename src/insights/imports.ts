@@ -21,7 +21,12 @@ export function dailySeries(
   return keys.map((date) => ({ date, imported: sums.get(date) ?? 0 }));
 }
 
-export type ShareRow = { key: string; label: string; value: number; share: number };
+export type ShareRow = {
+  key: string;
+  label: string;
+  value: number;
+  share: number;
+};
 
 /**
  * Imports per connection, biggest first. Every connection is listed, so one
@@ -37,7 +42,12 @@ export function byConnection(
   return items
     .map((i) => {
       const value = sums.get(i.id) ?? 0;
-      return { key: i.id, label: i.label, value, share: total ? value / total : 0 };
+      return {
+        key: i.id,
+        label: i.label,
+        value,
+        share: total ? value / total : 0,
+      };
     })
     .sort((a, b) => b.value - a.value);
 }

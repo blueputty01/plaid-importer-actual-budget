@@ -18,12 +18,14 @@ counted and the ceiling never trips.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Every successful Plaid pull of a connection is counted toward its ceiling,
   including 0-import pulls and pulls of unmapped connections.
 - No duplicate counting for connections that already record results (the count is
   DISTINCT by run, and markers are only added when no other row exists).
 
 **Non-Goals:**
+
 - No change to pull/drain/import logic, the limit config, or the skip behavior.
 - No new table or migration; reuse `sync_account_results`.
 - Failed pulls keep their existing failure-row behavior (already counted).
@@ -35,13 +37,14 @@ After DRAIN and the existing failure-recording loop, compute the set of
 connections that already have a `sync_account_results` row in this run (via
 `syncAccountResults.importedByItemForRun(runId)`). For each successfully pulled
 target connection (not in `itemErrors`) missing from that set, record one marker
-row: a representative *targeted* account of the connection, `status="success"`,
+row: a representative _targeted_ account of the connection, `status="success"`,
 `txns_imported=0`, `reason="pulled"`, `profile_id=NULL`.
-- *Why this row shape:* it makes the existing `sync_account_results`-based count
+
+- _Why this row shape:_ it makes the existing `sync_account_results`-based count
   true for every pull without a schema change, sums to 0 in
   `importedByItemForRun` (so dashboard/connections per-connection totals are
   unaffected), and reads sensibly in History ("pulled, 0 imported").
-- *Why after drain:* we only add a marker when drain produced nothing, avoiding
+- _Why after drain:_ we only add a marker when drain produced nothing, avoiding
   duplicate rows for normally-drained connections. DISTINCT-by-run counting means
   a marker never inflates a connection that also has real rows.
 
@@ -55,10 +58,10 @@ the marker loop.
 
 ## Risks / Trade-offs
 
-- *History shows a 0-import "pulled" row for no-op syncs* → acceptable and
+- _History shows a 0-import "pulled" row for no-op syncs_ → acceptable and
   arguably clearer than a run that appears to have touched nothing; only added
   when no real result exists for that connection.
-- *Marker uses one representative account* → the count is per connection, not per
+- _Marker uses one representative account_ → the count is per connection, not per
   account, so a single row per connection is sufficient and correct.
-- *Behavior change is intentional* → connections that import nothing now accrue
+- _Behavior change is intentional_ → connections that import nothing now accrue
   toward the ceiling, matching the limit's purpose (capping Plaid pulls).

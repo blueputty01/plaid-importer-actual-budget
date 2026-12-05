@@ -12,10 +12,12 @@ borders, buttons, and data marks SHALL use solid colors. Icons SHALL be SVG.
 The UI SHALL NOT use emoji as icons, bullets, or decoration.
 
 #### Scenario: Fonts are self-hosted
+
 - **WHEN** any page loads
 - **THEN** its font files are requested from the application's own origin
 
 #### Scenario: Data marks use solid colors
+
 - **WHEN** a page shows a bar list, column chart, or meter
 - **THEN** each fill is a single solid token color
 
@@ -29,14 +31,17 @@ sees a light flash. If browser storage is unavailable the switch SHALL still wor
 for the current page.
 
 #### Scenario: Follows the OS by default
+
 - **WHEN** a viewer with an OS dark preference and no saved choice opens a page
 - **THEN** the page renders in the dark theme
 
 #### Scenario: Choice is remembered
+
 - **WHEN** a viewer switches to light and later opens another page
 - **THEN** that page renders in the light theme from first paint
 
 #### Scenario: Storage blocked
+
 - **WHEN** browser storage throws on read or write
 - **THEN** the page still renders in the OS theme and the switch still changes the
   current page's theme
@@ -52,10 +57,12 @@ scroll horizontally rather than wrap. Signed-out pages (sign-in, register) SHALL
 show the header with the theme switch and language picker but no tab strip.
 
 #### Scenario: Current page is marked
+
 - **WHEN** a signed-in viewer opens the History page
 - **THEN** the History tab is marked as current and carries `aria-current="page"`
 
 #### Scenario: Sign-in page shell
+
 - **WHEN** a signed-out viewer opens the sign-in page
 - **THEN** the header shows the theme switch and language picker, and no tab strip
 
@@ -68,10 +75,12 @@ one-line description. Empty data SHALL render a calm empty state that says what
 is missing and, where an action fixes it, offers that action.
 
 #### Scenario: Page intro
+
 - **WHEN** a signed-in viewer opens any primary page
 - **THEN** the page begins with an eyebrow, a headline, and a one-line description
 
 #### Scenario: Empty panel
+
 - **WHEN** a panel has no data to show
 - **THEN** it shows a short muted sentence instead of an empty chart or table
 
@@ -85,10 +94,12 @@ chart SHALL include an equivalent text table for assistive technology. One serie
 SHALL use one color.
 
 #### Scenario: Bar row shows value and share
+
 - **WHEN** a bar list renders
 - **THEN** each row shows its label, its value, and its share of the total as text
 
 #### Scenario: Column is reachable by keyboard
+
 - **WHEN** a keyboard user tabs into a column chart
 - **THEN** each focused column shows its date and value
 
@@ -102,10 +113,12 @@ edit and delete wherever the row's entity supports them. On devices without
 hover, row actions SHALL stay visible.
 
 #### Scenario: Actions appear on focus
+
 - **WHEN** a keyboard user moves focus into a schedule row
 - **THEN** that row's toggle, edit, and delete icon buttons become visible
 
 #### Scenario: Touch devices
+
 - **WHEN** the device reports no hover capability
 - **THEN** row actions are visible without hover
 
@@ -116,6 +129,7 @@ final values immediately. Within that limit, hero figures may count up from zero
 once on load, bar and column fills may grow in, and page changes may fade.
 
 #### Scenario: Reduced motion
+
 - **WHEN** a viewer with `prefers-reduced-motion: reduce` opens the overview
 - **THEN** the hero figure shows its final value immediately with no animation
 
@@ -128,6 +142,7 @@ horizontally at a 360px viewport except inside an explicitly scrollable region
 (the tab strip, a wide table).
 
 #### Scenario: Narrow viewport
+
 - **WHEN** any page is viewed at 360px wide
 - **THEN** the page body does not scroll horizontally and metric cards stack in a
   single column

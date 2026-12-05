@@ -44,7 +44,12 @@ export type HistoryView = {
   daily: DayPoint[];
 };
 
-export function historyFor(userId: number, offset: number, now: number, tz: string): HistoryView {
+export function historyFor(
+  userId: number,
+  offset: number,
+  now: number,
+  tz: string,
+): HistoryView {
   const runs = syncRuns.listRecentByOwner(userId, PAGE_SIZE + 1, offset);
   const hasMore = runs.length > PAGE_SIZE;
   const names = accountNames(userId);
@@ -59,20 +64,29 @@ export function historyFor(userId: number, offset: number, now: number, tz: stri
       triggeredBy: run.triggered_by,
       scope: run.scope,
       totalImported: run.total_imported,
-      results: syncAccountResults.listForRun(run.id).map((r) => ({ ...r, accountName: names.get(r.plaid_account_id) ?? null })),
+      results: syncAccountResults
+        .listForRun(run.id)
+        .map((r) => ({
+          ...r,
+          accountName: names.get(r.plaid_account_id) ?? null,
+        })),
     })),
     orphans: orphansFor(userId),
     hasMore,
     offset,
     nextOffset: offset + PAGE_SIZE,
     prevOffset: Math.max(0, offset - PAGE_SIZE),
-    summary: outcomeSummary(recent.filter((r) => r.started_at >= now - 30 * DAY_MS)),
+    summary: outcomeSummary(
+      recent.filter((r) => r.started_at >= now - 30 * DAY_MS),
+    ),
     daily: dailySeries(recent, 90, now, tz),
   };
 }
 
 function accountNames(userId: number): Map<string, string> {
-  return new Map(plaidAccounts.listByOwner(userId).map((a) => [a.plaid_account_id, a.name]));
+  return new Map(
+    plaidAccounts.listByOwner(userId).map((a) => [a.plaid_account_id, a.name]),
+  );
 }
 
 /** Unacknowledged orphan deletes on the user's own accounts. */
@@ -94,7 +108,8 @@ export function orphansFor(userId: number): OrphanView[] {
 /** Acknowledges an orphan on one of the user's accounts; false when there's none to acknowledge. */
 export function acknowledgeOrphan(userId: number, id: number): boolean {
   const orphan = syncOrphanDeletes.getById(id);
-  if (!orphan || !accountNames(userId).has(orphan.plaid_account_id)) return false;
+  if (!orphan || !accountNames(userId).has(orphan.plaid_account_id))
+    return false;
   return syncOrphanDeletes.ack(id) > 0;
 }
 

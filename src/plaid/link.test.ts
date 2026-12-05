@@ -7,7 +7,9 @@ import path from "node:path";
 
 import type { LinkTokenCreateRequest } from "plaid";
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "plaid-importer-link-test-"));
+const tmpDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "plaid-importer-link-test-"),
+);
 const dbPath = path.join(tmpDir, "test.db");
 
 process.env.APP_URL ??= "http://localhost:8080";
@@ -34,7 +36,9 @@ runMigrations();
 
 /** Tests share one temp DB, so clear the row rather than depend on ordering. */
 function clearHistorySetting(): void {
-  db().prepare("DELETE FROM settings WHERE key = ?").run(INITIAL_HISTORY_DAYS_KEY);
+  db()
+    .prepare("DELETE FROM settings WHERE key = ?")
+    .run(INITIAL_HISTORY_DAYS_KEY);
 }
 
 /** Capture the request Plaid would have received, without a network call. */

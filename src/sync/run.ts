@@ -108,8 +108,12 @@ async function runSyncInner(args: RunSyncArgs): Promise<RunSyncResult> {
     return { runId, status: "success", totalImported: 0 };
   }
 
-  const accountById = new Map(ownedAccounts.map((a) => [a.plaid_account_id, a]));
-  const itemsById = new Map(plaidItems.listByOwner(args.ownerUserId).map((i) => [i.id, i]));
+  const accountById = new Map(
+    ownedAccounts.map((a) => [a.plaid_account_id, a]),
+  );
+  const itemsById = new Map(
+    plaidItems.listByOwner(args.ownerUserId).map((i) => [i.id, i]),
+  );
   const targetItemIds = new Set<string>();
   for (const id of targetAccountIds) {
     const acct = accountById.get(id);
@@ -168,7 +172,10 @@ async function runSyncInner(args: RunSyncArgs): Promise<RunSyncResult> {
   // Record failures for accounts whose item could not be pulled (relink prompt).
   for (const [itemId, code] of itemErrors) {
     for (const acct of ownedAccounts) {
-      if (acct.item_id === itemId && targetAccountIds.has(acct.plaid_account_id)) {
+      if (
+        acct.item_id === itemId &&
+        targetAccountIds.has(acct.plaid_account_id)
+      ) {
         syncAccountResults.record({
           syncRunId: runId,
           plaidAccountId: acct.plaid_account_id,
@@ -190,7 +197,11 @@ async function runSyncInner(args: RunSyncArgs): Promise<RunSyncResult> {
     syncAccountResults.importedByItemForRun(runId).map((r) => r.item_id),
   );
   const erroredItemIds = new Set(itemErrors.keys());
-  for (const itemId of pulledItemsNeedingMarker(targetItemIds, erroredItemIds, itemsWithResults)) {
+  for (const itemId of pulledItemsNeedingMarker(
+    targetItemIds,
+    erroredItemIds,
+    itemsWithResults,
+  )) {
     const rep = ownedAccounts.find(
       (a) => a.item_id === itemId && targetAccountIds.has(a.plaid_account_id),
     );
@@ -212,7 +223,10 @@ async function runSyncInner(args: RunSyncArgs): Promise<RunSyncResult> {
     const minDelivered = profileItemDelivery.minDeliveredForItem(itemId);
     if (minDelivered === null) {
       // No connected profiles consume this item — events are unneeded.
-      plaidTxnEvents.pruneForItem(itemId, plaidTxnEvents.maxEventIdForItem(itemId));
+      plaidTxnEvents.pruneForItem(
+        itemId,
+        plaidTxnEvents.maxEventIdForItem(itemId),
+      );
     } else if (minDelivered > 0) {
       plaidTxnEvents.pruneForItem(itemId, minDelivered);
     }
@@ -236,12 +250,22 @@ type ItemPlan = {
   itemId: string;
   maxEventId: number;
   accountIds: Set<string>;
-  delta: { added: Transaction[]; modified: Transaction[]; removed: Array<{ transaction_id: string; account_id: string }> };
-  targetByPlaidAcct: Map<string, { mapping: { pending_visible: number; actual_account_id: string } }>;
+  delta: {
+    added: Transaction[];
+    modified: Transaction[];
+    removed: Array<{ transaction_id: string; account_id: string }>;
+  };
+  targetByPlaidAcct: Map<
+    string,
+    { mapping: { pending_visible: number; actual_account_id: string } }
+  >;
 };
 
-async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFailure: boolean }> {
-  const { profile, targetItemIds, targetAccountIds, itemErrors, runId, log } = args;
+async function drainProfile(
+  args: DrainArgs,
+): Promise<{ imported: number; anyFailure: boolean }> {
+  const { profile, targetItemIds, targetAccountIds, itemErrors, runId, log } =
+    args;
 
   // Build this profile's per-item journal slices.
   const plans: ItemPlan[] = [];
@@ -263,7 +287,10 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
     for (const ev of events) {
       if (!acctSet.has(ev.plaid_account_id)) continue;
       if (ev.event_type === "removed") {
-        removed.push({ transaction_id: ev.plaid_txn_id, account_id: ev.plaid_account_id });
+        removed.push({
+          transaction_id: ev.plaid_txn_id,
+          account_id: ev.plaid_account_id,
+        });
       } else if (ev.payload_enc) {
         const txn = JSON.parse(decrypt(ev.payload_enc)) as Transaction;
         if (ev.event_type === "added") added.push(txn);
@@ -279,7 +306,12 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
       targetByPlaidAcct: new Map(
         mappings.map((m) => [
           m.plaid_account_id,
-          { mapping: { pending_visible: m.pending_visible, actual_account_id: m.actual_account_id } },
+          {
+            mapping: {
+              pending_visible: m.pending_visible,
+              actual_account_id: m.actual_account_id,
+            },
+          },
         ]),
       ),
     });
@@ -295,8 +327,12 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
   const plaidAccountToItem = new Map<string, string>();
 
   for (const plan of plans) {
-    for (const acctId of plan.accountIds) plaidAccountToItem.set(acctId, plan.itemId);
-    const buckets = bucketDelta<Transaction, { mapping: { pending_visible: number; actual_account_id: string } }>({
+    for (const acctId of plan.accountIds)
+      plaidAccountToItem.set(acctId, plan.itemId);
+    const buckets = bucketDelta<
+      Transaction,
+      { mapping: { pending_visible: number; actual_account_id: string } }
+    >({
       delta: plan.delta,
       targetByPlaidAcct: plan.targetByPlaidAcct,
       plaidItemId: plan.itemId,
@@ -305,19 +341,33 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
       pulled.set(k, [...(pulled.get(k) ?? []), ...v]);
     }
     for (const [k, v] of buckets.promotionsByActualAccount) {
-      promotionsByActualAccount.set(k, [...(promotionsByActualAccount.get(k) ?? []), ...v]);
+      promotionsByActualAccount.set(k, [
+        ...(promotionsByActualAccount.get(k) ?? []),
+        ...v,
+      ]);
     }
-    for (const [k, v] of buckets.promotionPlaidTxnByPostedId) promotionPlaidTxnByPostedId.set(k, v);
+    for (const [k, v] of buckets.promotionPlaidTxnByPostedId)
+      promotionPlaidTxnByPostedId.set(k, v);
     for (const [k, v] of buckets.removalsByActualAccount) {
-      removalsByActualAccount.set(k, [...(removalsByActualAccount.get(k) ?? []), ...v]);
+      removalsByActualAccount.set(k, [
+        ...(removalsByActualAccount.get(k) ?? []),
+        ...v,
+      ]);
     }
   }
 
   // Per-account outcome and per-item failure tracking.
-  const outcomeByAccount = new Map<string, { status: "success" | "failure"; imported: number; reason: string | null }>();
+  const outcomeByAccount = new Map<
+    string,
+    { status: "success" | "failure"; imported: number; reason: string | null }
+  >();
   const itemFailed = new Set<string>();
   const markFail = (plaidAccountId: string, reason: string) => {
-    outcomeByAccount.set(plaidAccountId, { status: "failure", imported: 0, reason });
+    outcomeByAccount.set(plaidAccountId, {
+      status: "failure",
+      imported: 0,
+      reason,
+    });
     const itemId = plaidAccountToItem.get(plaidAccountId);
     if (itemId) itemFailed.add(itemId);
   };
@@ -329,10 +379,16 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
         ...promotionsByActualAccount.keys(),
         ...removalsByActualAccount.keys(),
       ]);
-      const mapsByActualAccount = new Map<string, Map<string, ImportedIdEntry>>();
+      const mapsByActualAccount = new Map<
+        string,
+        Map<string, ImportedIdEntry>
+      >();
       for (const acctId of accountIdsNeedingMap) {
         try {
-          mapsByActualAccount.set(acctId, await buildImportedIdMap(api, acctId));
+          mapsByActualAccount.set(
+            acctId,
+            await buildImportedIdMap(api, acctId),
+          );
         } catch (err) {
           const removals = removalsByActualAccount.get(acctId) ?? [];
           for (const r of removals) {
@@ -354,7 +410,14 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
       const promotionSuccessByPlaidAccount = new Map<string, number>();
       for (const [acctId, promotions] of promotionsByActualAccount) {
         const map = mapsByActualAccount.get(acctId) ?? new Map();
-        const { updated, fellThrough } = await processPromotions(api, runId, acctId, promotions, map, log);
+        const { updated, fellThrough } = await processPromotions(
+          api,
+          runId,
+          acctId,
+          promotions,
+          map,
+          log,
+        );
         for (const u of updated) {
           promotionSuccessByPlaidAccount.set(
             u.plaidAccountId,
@@ -362,9 +425,14 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
           );
         }
         for (const fp of fellThrough) {
-          const plaidTxn = promotionPlaidTxnByPostedId.get(fp.plaidPostedTransactionId);
+          const plaidTxn = promotionPlaidTxnByPostedId.get(
+            fp.plaidPostedTransactionId,
+          );
           if (!plaidTxn) continue;
-          pulled.set(fp.plaidAccountId, [...(pulled.get(fp.plaidAccountId) ?? []), plaidTxn]);
+          pulled.set(fp.plaidAccountId, [
+            ...(pulled.get(fp.plaidAccountId) ?? []),
+            plaidTxn,
+          ]);
         }
       }
 
@@ -374,7 +442,11 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
           const txns = pulled.get(plaidAccountId) ?? [];
           const promo = promotionSuccessByPlaidAccount.get(plaidAccountId) ?? 0;
           try {
-            const result = await importBatch(api, t.mapping.actual_account_id, txns);
+            const result = await importBatch(
+              api,
+              t.mapping.actual_account_id,
+              txns,
+            );
             const count = result.added.length + promo;
             imported += count;
             const prev = outcomeByAccount.get(plaidAccountId);
@@ -408,7 +480,11 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
   let anyFailure = false;
   for (const plan of plans) {
     for (const plaidAccountId of plan.accountIds) {
-      const o = outcomeByAccount.get(plaidAccountId) ?? { status: "success" as const, imported: 0, reason: null };
+      const o = outcomeByAccount.get(plaidAccountId) ?? {
+        status: "success" as const,
+        imported: 0,
+        reason: null,
+      };
       if (o.status === "failure") anyFailure = true;
       syncAccountResults.record({
         syncRunId: runId,
@@ -424,7 +500,11 @@ async function drainProfile(args: DrainArgs): Promise<{ imported: number; anyFai
   // Advance watermark only for items that fully succeeded for this profile.
   for (const plan of plans) {
     if (!itemFailed.has(plan.itemId)) {
-      profileItemDelivery.setWatermark(profile.id, plan.itemId, plan.maxEventId);
+      profileItemDelivery.setWatermark(
+        profile.id,
+        plan.itemId,
+        plan.maxEventId,
+      );
     }
   }
 
@@ -444,13 +524,28 @@ function buildJournalEvents(delta: ItemDelta): Array<{
     payloadEnc: string | null;
   }> = [];
   for (const t of delta.added) {
-    events.push({ plaidAccountId: t.account_id, eventType: "added", plaidTxnId: t.transaction_id, payloadEnc: encrypt(JSON.stringify(t)) });
+    events.push({
+      plaidAccountId: t.account_id,
+      eventType: "added",
+      plaidTxnId: t.transaction_id,
+      payloadEnc: encrypt(JSON.stringify(t)),
+    });
   }
   for (const t of delta.modified) {
-    events.push({ plaidAccountId: t.account_id, eventType: "modified", plaidTxnId: t.transaction_id, payloadEnc: encrypt(JSON.stringify(t)) });
+    events.push({
+      plaidAccountId: t.account_id,
+      eventType: "modified",
+      plaidTxnId: t.transaction_id,
+      payloadEnc: encrypt(JSON.stringify(t)),
+    });
   }
   for (const r of delta.removed) {
-    events.push({ plaidAccountId: r.account_id ?? "", eventType: "removed", plaidTxnId: r.transaction_id ?? "", payloadEnc: null });
+    events.push({
+      plaidAccountId: r.account_id ?? "",
+      eventType: "removed",
+      plaidTxnId: r.transaction_id ?? "",
+      payloadEnc: null,
+    });
   }
   return events;
 }

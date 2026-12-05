@@ -7,11 +7,13 @@ Plaid's SDK exposes `account_selection_enabled: true` on `linkTokenCreate` (upda
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Let users add or remove account selections on an existing connection without re-linking from scratch
 - Reflect deselected accounts in the UI and exclude them from sync
 - Preserve profile mappings across deselection/re-selection cycles
 
 **Non-Goals:**
+
 - Automatic detection of new accounts (no webhook handling)
 - Hard-deleting deselected accounts or their mappings
 - Changing behavior for the initial link or re-auth (relink) flow

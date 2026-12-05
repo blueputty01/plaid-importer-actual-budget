@@ -23,7 +23,10 @@ function rejectUnauthenticated(req: FastifyRequest, reply: FastifyReply): void {
   reply.redirect(`/login?next=${encodeURIComponent(req.url)}`);
 }
 
-export async function authPreHandler(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function authPreHandler(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
   const rawPath = req.url.split("?")[0] ?? "";
   const key = `${req.method} ${rawPath}`;
   if (ALLOWLIST_EXACT.has(key)) return;
@@ -54,7 +57,10 @@ export function currentUser(req: FastifyRequest): UserRow | undefined {
  * the user id, asserting it is present. The auth pre-handler guarantees a session
  * exists for protected routes, but the session may predate the userId field.
  */
-export function requireUserId(req: FastifyRequest, reply: FastifyReply): number | undefined {
+export function requireUserId(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): number | undefined {
   const id = req.session?.userId;
   if (typeof id !== "number") {
     rejectUnauthenticated(req, reply);

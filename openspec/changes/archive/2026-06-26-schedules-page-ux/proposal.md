@@ -31,9 +31,11 @@ billing behavior changes.
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `sync-scheduling`: Adds a presentation requirement for how schedules are
   listed and created in the UI — dedicated creation page reached from a header
   button, visual (badge + dimmed-row) status indication, and an icon toggle for

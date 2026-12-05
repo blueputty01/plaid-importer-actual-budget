@@ -1,16 +1,18 @@
 ## Context
 
-`POST /sync` runs unthrottled today ([sync.ts](../../../src/routes/sync.ts)); the only existing limiter is per-IP on `/login`. After `multi-user-auth`, runs record `owner_user_id` + `started_at` on `sync_runs`, and `sync_account_results` records which `plaid_account_id`s each run touched — enough to count, per connection, how many times it was pulled in a window without any schema change. Counting per *connection* (rather than per sync run) was chosen so that syncing connections one-by-one isn't penalized versus syncing them all at once: each connection costs "1" per run that touches it, regardless of batching.
+`POST /sync` runs unthrottled today ([sync.ts](../../../src/routes/sync.ts)); the only existing limiter is per-IP on `/login`. After `multi-user-auth`, runs record `owner_user_id` + `started_at` on `sync_runs`, and `sync_account_results` records which `plaid_account_id`s each run touched — enough to count, per connection, how many times it was pulled in a window without any schema change. Counting per _connection_ (rather than per sync run) was chosen so that syncing connections one-by-one isn't penalized versus syncing them all at once: each connection costs "1" per run that touches it, regardless of batching.
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Admin-configurable ceiling of `N` pulls per connection per `X` hours.
 - Skip over-limit connections and let the rest sync ("finish the others").
 - No new schema; reuse `settings`, `sync_runs`, `sync_account_results`, `plaid_accounts`.
 - Off by default.
 
 **Non-Goals:**
+
 - Global/instance-wide cap (decided: per-connection).
 - Rejecting the whole request when one connection is over (decided: skip-and-continue).
 - A separate allowance for scheduled vs manual runs (they share the per-connection count).

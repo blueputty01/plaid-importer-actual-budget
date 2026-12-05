@@ -5,13 +5,38 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { bannersFor } from "../api/banners.js";
 import { connectionsFor } from "../api/connections.js";
-import { acknowledgeOrphan, clampOffset, historyFor, orphansFor } from "../api/history.js";
+import {
+  acknowledgeOrphan,
+  clampOffset,
+  historyFor,
+  orphansFor,
+} from "../api/history.js";
 import { overviewFor } from "../api/overview.js";
-import { createProfile, profileFormFor, profilesFor, updateProfile } from "../api/profiles.js";
+import {
+  createProfile,
+  profileFormFor,
+  profilesFor,
+  updateProfile,
+} from "../api/profiles.js";
 import type { Result } from "../api/result.js";
-import { createSchedule, scheduleFormFor, schedulesFor, toggleSchedule, updateSchedule } from "../api/schedules.js";
-import { setInitialHistory, setRegistrationSecret, setSyncLimit, settingsFor } from "../api/settings.js";
-import { currentUser, requireAdmin, requireUserId } from "../auth/middleware.js";
+import {
+  createSchedule,
+  scheduleFormFor,
+  schedulesFor,
+  toggleSchedule,
+  updateSchedule,
+} from "../api/schedules.js";
+import {
+  setInitialHistory,
+  setRegistrationSecret,
+  setSyncLimit,
+  settingsFor,
+} from "../api/settings.js";
+import {
+  currentUser,
+  requireAdmin,
+  requireUserId,
+} from "../auth/middleware.js";
 import { config } from "../config.js";
 import { safeTimeZone } from "../insights/time.js";
 import { formatVersion } from "../version.js";
@@ -21,11 +46,17 @@ const version = formatVersion(config.appVersion);
 type Query = { tz?: string; offset?: string };
 type IdParams = { id: string };
 
-const tzOf = (req: FastifyRequest<{ Querystring: Query }>) => safeTimeZone(req.query.tz);
-const idOf = (req: FastifyRequest<{ Params: IdParams }>) => Number.parseInt(req.params.id, 10);
+const tzOf = (req: FastifyRequest<{ Querystring: Query }>) =>
+  safeTimeZone(req.query.tz);
+const idOf = (req: FastifyRequest<{ Params: IdParams }>) =>
+  Number.parseInt(req.params.id, 10);
 
 /** Sends a write's result: the payload on success, else its status and error key. */
-function reply<T extends object>(res: FastifyReply, result: Result<T>, ok: (r: T) => unknown = (r) => r) {
+function reply<T extends object>(
+  res: FastifyReply,
+  result: Result<T>,
+  ok: (r: T) => unknown = (r) => r,
+) {
   if (!result.ok) return res.code(result.status).send({ error: result.error });
   const { ok: _ok, ...payload } = result;
   return res.send(ok(payload as unknown as T));
@@ -38,7 +69,11 @@ export function registerApiRoutes(app: FastifyInstance): void {
   app.get("/api/me", async (req, res) => {
     const user = currentUser(req);
     if (!user) return res.code(401).send({ error: "unauthenticated" });
-    return res.send({ username: user.username, isAdmin: user.role === "admin", version });
+    return res.send({
+      username: user.username,
+      isAdmin: user.role === "admin",
+      version,
+    });
   });
 
   app.get("/api/banners", async (req, res) => {
@@ -51,7 +86,14 @@ export function registerApiRoutes(app: FastifyInstance): void {
   app.get<{ Querystring: Query }>("/api/overview", async (req, res) => {
     const userId = requireUserId(req, res);
     if (userId === undefined) return;
-    return res.send(overviewFor(userId, currentUser(req)?.role === "admin", Date.now(), tzOf(req)));
+    return res.send(
+      overviewFor(
+        userId,
+        currentUser(req)?.role === "admin",
+        Date.now(),
+        tzOf(req),
+      ),
+    );
   });
 
   app.get("/api/connections", async (req, res) => {
@@ -122,24 +164,33 @@ export function registerApiRoutes(app: FastifyInstance): void {
     return reply(res, updateSchedule(userId, idOf(req), req.body));
   });
 
-  app.post<{ Params: IdParams }>("/api/schedules/:id/toggle", async (req, res) => {
-    const userId = requireUserId(req, res);
-    if (userId === undefined) return;
-    return reply(res, toggleSchedule(userId, idOf(req)));
-  });
+  app.post<{ Params: IdParams }>(
+    "/api/schedules/:id/toggle",
+    async (req, res) => {
+      const userId = requireUserId(req, res);
+      if (userId === undefined) return;
+      return reply(res, toggleSchedule(userId, idOf(req)));
+    },
+  );
 
   app.get<{ Querystring: Query }>("/api/history", async (req, res) => {
     const userId = requireUserId(req, res);
     if (userId === undefined) return;
-    return res.send(historyFor(userId, clampOffset(req.query.offset), Date.now(), tzOf(req)));
+    return res.send(
+      historyFor(userId, clampOffset(req.query.offset), Date.now(), tzOf(req)),
+    );
   });
 
-  app.post<{ Params: IdParams }>("/api/history/orphans/:id/ack", async (req, res) => {
-    const userId = requireUserId(req, res);
-    if (userId === undefined) return;
-    if (!acknowledgeOrphan(userId, idOf(req))) return res.code(404).send({ error: "not_found" });
-    return res.send({ orphans: orphansFor(userId) });
-  });
+  app.post<{ Params: IdParams }>(
+    "/api/history/orphans/:id/ack",
+    async (req, res) => {
+      const userId = requireUserId(req, res);
+      if (userId === undefined) return;
+      if (!acknowledgeOrphan(userId, idOf(req)))
+        return res.code(404).send({ error: "not_found" });
+      return res.send({ orphans: orphansFor(userId) });
+    },
+  );
 
   // ── admin settings ────────────────────────────────────────────────
   app.get("/api/settings", async (req, res) => {

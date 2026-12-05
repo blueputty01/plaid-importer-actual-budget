@@ -31,12 +31,22 @@ export function OAuthReturn() {
         if (publicToken) await api.exchange(publicToken);
         navigate("/connections", { replace: true });
       })
-      .catch((e: unknown) => setProblem(e instanceof ApiError ? errorText(t, e.code) : t("home.plaidExited", { msg: (e as Error).message })));
+      .catch((e: unknown) =>
+        setProblem(
+          e instanceof ApiError
+            ? errorText(t, e.code)
+            : t("home.plaidExited", { msg: (e as Error).message }),
+        ),
+      );
   }, [t]);
 
   return (
     <>
-      <PageIntro eyebrow={t("connections.eyebrow")} title={t("oauth.title")} description={t("oauth.description")} />
+      <PageIntro
+        eyebrow={t("connections.eyebrow")}
+        title={t("oauth.title")}
+        description={t("oauth.description")}
+      />
       {problem && (
         <Notice tone="error">
           <span>{problem}</span>

@@ -46,7 +46,8 @@ export class PlaidItemLoginRequiredError extends Error {
 
 export function classifyPlaidError(err: unknown): string {
   if (err && typeof err === "object" && "response" in err) {
-    const resp = (err as { response?: { data?: { error_code?: string } } }).response;
+    const resp = (err as { response?: { data?: { error_code?: string } } })
+      .response;
     return resp?.data?.error_code ?? "unknown";
   }
   return "unknown";

@@ -5,12 +5,14 @@ Auth today is a single env-derived credential hashed at boot ([credentials.ts](.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Multiple users, each with their own login and their own (isolated) Plaid connections.
 - Registration gated by an admin-set secret, with a sane first-user bootstrap.
 - Zero-touch upgrade for the existing single-user deployment (same login keeps working).
 - Owner scoping enforced in queries.
 
 **Non-Goals:**
+
 - Profiles / multi-budget (Change B).
 - Cross-user sharing of connections or budgets.
 - Password reset, email verification, multiple/expiring invite codes, admin UI for promoting users.

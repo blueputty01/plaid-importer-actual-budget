@@ -7,7 +7,9 @@ import path from "node:path";
 
 import Fastify, { type FastifyInstance } from "fastify";
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "plaid-importer-settings-test-"));
+const tmpDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "plaid-importer-settings-test-"),
+);
 
 process.env.APP_URL ??= "http://localhost:8080";
 process.env.APP_USER ??= "test";
@@ -23,13 +25,22 @@ process.env.DATABASE_PATH = path.join(tmpDir, "test.db");
 process.env.ACTUAL_CACHE_DIR = path.join(tmpDir, "actual-cache");
 
 const { runMigrations } = await import("../db/migrate.js");
-const { settings, users, INITIAL_HISTORY_DAYS_KEY } = await import("../db/queries.js");
+const { settings, users, INITIAL_HISTORY_DAYS_KEY } =
+  await import("../db/queries.js");
 const { registerApiRoutes } = await import("./api.js");
 
 runMigrations();
 
-const adminId = users.create({ username: "admin", passwordHash: "x", role: "admin" });
-const memberId = users.create({ username: "member", passwordHash: "x", role: "member" });
+const adminId = users.create({
+  username: "admin",
+  passwordHash: "x",
+  role: "admin",
+});
+const memberId = users.create({
+  username: "member",
+  passwordHash: "x",
+  role: "member",
+});
 
 /**
  * Minimal app with a stubbed session, so the handler's own validation and the
@@ -84,7 +95,11 @@ test("out-of-range and non-numeric input is rejected without changing the stored
 
   for (const bad of ["89", "0", "-1", "731", "1000", "abc", "90.5", ""]) {
     const res = await post(app, bad);
-    assert.equal(res.statusCode, 400, `expected 400 for ${JSON.stringify(bad)}`);
+    assert.equal(
+      res.statusCode,
+      400,
+      `expected 400 for ${JSON.stringify(bad)}`,
+    );
     assert.equal(settings.get(INITIAL_HISTORY_DAYS_KEY), "180");
   }
 });

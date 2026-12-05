@@ -5,6 +5,7 @@ The app currently has no way to remove a linked Plaid item. Manual SQLite editin
 Plaid's `/item/remove` is the canonical teardown endpoint: it invalidates the access token, dissociates the item from the developer account, and is documented as free of charge. Once we own the wrapper and the route, the UI piece is small.
 
 Two design forks worth thinking through up front:
+
 1. **Hard delete vs. soft delete.** A hard delete on `plaid_items` cascades (via FK) to `plaid_accounts` and `account_mappings`, but `sync_account_results` has no FK and would be left with dangling `plaid_account_id` strings. Today the history view tolerates this (it falls back to the raw id), but the per-run drill-down loses the human-readable account names. The user explicitly chose soft-delete for this reason.
 2. **Where to filter `removed`.** The cleanest single chokepoint is `plaidItems.listAll()` — both the home page and the sync orchestrator's `collectTargets()` flow through it. Filtering at that one query covers both surfaces without touching `runSync` or the home route.
 

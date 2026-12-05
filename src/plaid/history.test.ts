@@ -15,8 +15,14 @@ test("parseInitialHistoryDays: accepts values inside the supported range", () =>
 });
 
 test("parseInitialHistoryDays: bounds are inclusive", () => {
-  assert.equal(parseInitialHistoryDays(String(MIN_HISTORY_DAYS)), MIN_HISTORY_DAYS);
-  assert.equal(parseInitialHistoryDays(String(MAX_HISTORY_DAYS)), MAX_HISTORY_DAYS);
+  assert.equal(
+    parseInitialHistoryDays(String(MIN_HISTORY_DAYS)),
+    MIN_HISTORY_DAYS,
+  );
+  assert.equal(
+    parseInitialHistoryDays(String(MAX_HISTORY_DAYS)),
+    MAX_HISTORY_DAYS,
+  );
 });
 
 test("parseInitialHistoryDays: falls back to the default when unset", () => {

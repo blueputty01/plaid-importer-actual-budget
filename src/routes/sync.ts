@@ -2,7 +2,12 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 import { requireUserId } from "../auth/middleware.js";
-import { plaidAccounts, plaidItems, syncAccountResults, syncRuns } from "../db/queries.js";
+import {
+  plaidAccounts,
+  plaidItems,
+  syncAccountResults,
+  syncRuns,
+} from "../db/queries.js";
 import { effectiveSyncLimit, retryAfterMinutes } from "../sync/ratelimit.js";
 import { runSync } from "../sync/run.js";
 
@@ -15,7 +20,11 @@ const bodySchema = z.discriminatedUnion("scope", [
 ]);
 
 type Skipped = { itemId: string; name: string; retryAfterMinutes: number };
-type SyncedConnection = { itemId: string; imported: number; lastSyncedAt: number | null };
+type SyncedConnection = {
+  itemId: string;
+  imported: number;
+  lastSyncedAt: number | null;
+};
 
 export function registerSyncRoutes(app: FastifyInstance): void {
   app.post("/sync", async (req, reply) => {
@@ -43,7 +52,9 @@ export function registerSyncRoutes(app: FastifyInstance): void {
     if (limit) {
       const now = Date.now();
       const since = now - limit.windowHours * 3600_000;
-      const items = new Map(plaidItems.listByOwner(ownerUserId).map((i) => [i.id, i]));
+      const items = new Map(
+        plaidItems.listByOwner(ownerUserId).map((i) => [i.id, i]),
+      );
       const skippedItemIds = new Set<string>();
       const targetItemIds = new Set(requested.map((a) => a.item_id));
       for (const itemId of targetItemIds) {
@@ -53,7 +64,11 @@ export function registerSyncRoutes(app: FastifyInstance): void {
           skipped.push({
             itemId,
             name: items.get(itemId)?.institution_name ?? itemId,
-            retryAfterMinutes: retryAfterMinutes(oldest, limit.windowHours, now),
+            retryAfterMinutes: retryAfterMinutes(
+              oldest,
+              limit.windowHours,
+              now,
+            ),
           });
         }
       }
@@ -62,7 +77,13 @@ export function registerSyncRoutes(app: FastifyInstance): void {
 
     if (allowed.length === 0) {
       // Everything was throttled — nothing to run.
-      return reply.send({ status: "success", totalImported: 0, runId: null, synced: [], skipped });
+      return reply.send({
+        status: "success",
+        totalImported: 0,
+        runId: null,
+        synced: [],
+        skipped,
+      });
     }
 
     try {
@@ -79,12 +100,18 @@ export function registerSyncRoutes(app: FastifyInstance): void {
       const importedByItem = new Map(
         result.runId === null
           ? []
-          : syncAccountResults.importedByItemForRun(result.runId).map((r) => [r.item_id, r.imported]),
+          : syncAccountResults
+              .importedByItemForRun(result.runId)
+              .map((r) => [r.item_id, r.imported]),
       );
       const lastSyncedByItem = new Map(
-        plaidItems.listByOwner(ownerUserId).map((i) => [i.id, i.last_synced_at]),
+        plaidItems
+          .listByOwner(ownerUserId)
+          .map((i) => [i.id, i.last_synced_at]),
       );
-      const synced: SyncedConnection[] = [...new Set(allowed.map((a) => a.item_id))].map((itemId) => ({
+      const synced: SyncedConnection[] = [
+        ...new Set(allowed.map((a) => a.item_id)),
+      ].map((itemId) => ({
         itemId,
         imported: importedByItem.get(itemId) ?? 0,
         lastSyncedAt: lastSyncedByItem.get(itemId) ?? null,

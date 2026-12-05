@@ -46,6 +46,9 @@ export async function importBatch(
     return { errors: [], added: [], updated: [] };
   }
   const mapped = plaidTxns.map((t) => mapTransaction(t, actualAccountId));
-  const result = (await api.importTransactions(actualAccountId, mapped)) as ImportOutcome;
+  const result = (await api.importTransactions(
+    actualAccountId,
+    mapped,
+  )) as ImportOutcome;
   return result;
 }

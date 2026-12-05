@@ -15,6 +15,7 @@ A batch of home-page and settings UX polish after the profiles rework. The page 
 ## What Changes (frontend conventions retrofit)
 
 Bringing the UI in line with AGENTS.md frontend conventions:
+
 - **i18n-ready (en + es)**: all user-facing strings (server-rendered and client-side) move into a single message catalog with English fallback; locale resolved from `Accept-Language`.
 - **CRUD actions use icons (SVG via Font Awesome)**: create/edit/delete/sync affordances become icon buttons, not text-only.
 - **List rows calm at rest, actions on hover/focus**: profile and schedule rows reveal their edit/delete icon actions only on hover or keyboard focus.
@@ -23,9 +24,11 @@ Bringing the UI in line with AGENTS.md frontend conventions:
 ## Capabilities
 
 ### New Capabilities
+
 - `i18n`: a message catalog (`en`, `es`) with English fallback, an `Accept-Language`-based locale resolver, and a `t()` helper exposed to server templates and to client JS.
 
 ### Modified Capabilities
+
 - `plaid-link`: the home view gains tabs, a profile-scoped "select all", icon-based actions, and calm-at-rest connection/profile rows; all strings localized.
 - `account-mapping`: mapping/pending controls render in consistent aligned columns, pending tooltip restored, localized.
 - `user-management`: the settings page renders the registration secret hidden by default with an SVG reveal toggle; localized.

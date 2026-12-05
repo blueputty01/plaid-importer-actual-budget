@@ -23,9 +23,11 @@ an icon"). This change makes the connection row actions match.
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `account-selection-management`: the manage-account-selection action is
   presented as an accessible icon control consistent with the app's other
   icon-driven row actions, instead of a text button. The underlying flow

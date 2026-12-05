@@ -25,7 +25,10 @@ export async function listAccountsForProfile(
   }
 
   const data = await withActual(conn, async (api) => {
-    const accounts = (await api.getAccounts()) as Array<{ id: string; name: string }>;
+    const accounts = (await api.getAccounts()) as Array<{
+      id: string;
+      name: string;
+    }>;
     return accounts.map((a) => ({ id: a.id, name: a.name }));
   });
 

@@ -1,10 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { assertSafeServerUrl, isBlockedIp, UnsafeServerUrlError } from "./hostname.js";
+import {
+  assertSafeServerUrl,
+  isBlockedIp,
+  UnsafeServerUrlError,
+} from "./hostname.js";
 
 test("isBlockedIp: private/loopback/link-local IPv4 are blocked", () => {
-  for (const ip of ["127.0.0.1", "10.0.0.5", "192.168.1.1", "172.16.0.1", "172.31.255.255", "169.254.1.1", "0.0.0.0", "100.64.0.1"]) {
+  for (const ip of [
+    "127.0.0.1",
+    "10.0.0.5",
+    "192.168.1.1",
+    "172.16.0.1",
+    "172.31.255.255",
+    "169.254.1.1",
+    "0.0.0.0",
+    "100.64.0.1",
+  ]) {
     assert.equal(isBlockedIp(ip), true, `${ip} should be blocked`);
   }
 });
@@ -28,12 +41,22 @@ test("isBlockedIp: non-IP strings are refused", () => {
 });
 
 test("assertSafeServerUrl: rejects non-https", async () => {
-  await assert.rejects(() => assertSafeServerUrl("http://example.com"), UnsafeServerUrlError);
+  await assert.rejects(
+    () => assertSafeServerUrl("http://example.com"),
+    UnsafeServerUrlError,
+  );
 });
 
 test("assertSafeServerUrl: rejects a private IP literal host when blockPrivate is on", async () => {
-  await assert.rejects(() => assertSafeServerUrl("https://127.0.0.1", { blockPrivate: true }), UnsafeServerUrlError);
-  await assert.rejects(() => assertSafeServerUrl("https://192.168.0.10:5006", { blockPrivate: true }), UnsafeServerUrlError);
+  await assert.rejects(
+    () => assertSafeServerUrl("https://127.0.0.1", { blockPrivate: true }),
+    UnsafeServerUrlError,
+  );
+  await assert.rejects(
+    () =>
+      assertSafeServerUrl("https://192.168.0.10:5006", { blockPrivate: true }),
+    UnsafeServerUrlError,
+  );
 });
 
 test("assertSafeServerUrl: allows a private host by default (self-hosted LAN)", async () => {
@@ -47,5 +70,8 @@ test("assertSafeServerUrl: accepts an https public IP literal host", async () =>
 });
 
 test("assertSafeServerUrl: rejects a malformed URL", async () => {
-  await assert.rejects(() => assertSafeServerUrl("not a url"), UnsafeServerUrlError);
+  await assert.rejects(
+    () => assertSafeServerUrl("not a url"),
+    UnsafeServerUrlError,
+  );
 });

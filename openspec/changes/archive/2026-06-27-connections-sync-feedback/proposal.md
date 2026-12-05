@@ -33,9 +33,11 @@ a 60-second auto-clear fallback).
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `transaction-sync`: the `POST /sync` response includes a per-connection result
   breakdown (imported count + updated last-synced timestamp) so the UI can show
   per-connection feedback, and sync results are presented per connection and
@@ -49,7 +51,7 @@ a 60-second auto-clear fallback).
 
 - **Routes** (`src/routes/sync.ts`): include a per-connection breakdown in the
   `/sync` JSON response — for each synced connection, `{ itemId, imported,
-  lastSyncedAt }`; keep `skipped[]` and the overall `totalImported`.
+lastSyncedAt }`; keep `skipped[]` and the overall `totalImported`.
 - **Sync run** (`src/sync/run.ts`): expose per-connection imported counts from
   the run so the route can assemble the breakdown (per-account results are
   already recorded; aggregate to per-connection).

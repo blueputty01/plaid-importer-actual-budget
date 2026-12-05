@@ -6,28 +6,53 @@ import { useI18n } from "../i18n";
 
 export type DayPoint = { date: string; imported: number };
 
-export function ColumnChart({ points, caption }: { points: DayPoint[]; caption: string }) {
+export function ColumnChart({
+  points,
+  caption,
+}: {
+  points: DayPoint[];
+  caption: string;
+}) {
   const { t, num, day, weekday } = useI18n();
-  if (!points.length || points.every((p) => p.imported === 0)) return <p className="muted small">{t("insights.chart.empty")}</p>;
+  if (!points.length || points.every((p) => p.imported === 0))
+    return <p className="muted small">{t("insights.chart.empty")}</p>;
   const max = Math.max(1, ...points.map((p) => p.imported));
-  const label = (p: DayPoint) => `${weekday(p.date)} ${day(p.date)}: ${t("insights.chart.imported", { count: num(p.imported) })}`;
-  const axis = [points[0]!, points[Math.floor(points.length / 2)]!, points[points.length - 1]!];
+  const label = (p: DayPoint) =>
+    `${weekday(p.date)} ${day(p.date)}: ${t("insights.chart.imported", { count: num(p.imported) })}`;
+  const axis = [
+    points[0]!,
+    points[Math.floor(points.length / 2)]!,
+    points[points.length - 1]!,
+  ];
   return (
     <figure className="column-chart">
       <div className="columns">
         {points.map((p) => (
-          <div key={p.date} className="column" tabIndex={0} role="img" aria-label={label(p)}>
+          <div
+            key={p.date}
+            className="column"
+            tabIndex={0}
+            role="img"
+            aria-label={label(p)}
+          >
             <m.span
               className={`column-fill${p.imported === 0 ? " zero" : ""}`}
               initial={{ height: 1 }}
-              animate={{ height: p.imported === 0 ? 1 : `${Math.max(2, (p.imported / max) * 100)}%` }}
+              animate={{
+                height:
+                  p.imported === 0
+                    ? 1
+                    : `${Math.max(2, (p.imported / max) * 100)}%`,
+              }}
               transition={{ type: "spring", stiffness: 140, damping: 22 }}
             />
             <span className="tooltip" aria-hidden="true">
               <b>
                 {weekday(p.date)} {day(p.date)}
               </b>
-              <span>{t("insights.chart.imported", { count: num(p.imported) })}</span>
+              <span>
+                {t("insights.chart.imported", { count: num(p.imported) })}
+              </span>
             </span>
           </div>
         ))}

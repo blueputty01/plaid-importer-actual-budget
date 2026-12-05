@@ -5,7 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "plaid-importer-creds-test-"));
+const tmpDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "plaid-importer-creds-test-"),
+);
 const dbPath = path.join(tmpDir, "test.db");
 
 process.env.APP_URL ??= "http://localhost:8080";
@@ -23,9 +25,8 @@ process.env.ACTUAL_CACHE_DIR = path.join(tmpDir, "actual-cache");
 
 const { runMigrations } = await import("../db/migrate.js");
 const { users } = await import("../db/queries.js");
-const { initCredentials, createUser, verify, seedAdminFromEnv } = await import(
-  "./credentials.js"
-);
+const { initCredentials, createUser, verify, seedAdminFromEnv } =
+  await import("./credentials.js");
 
 runMigrations();
 await initCredentials();

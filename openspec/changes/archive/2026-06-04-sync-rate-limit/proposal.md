@@ -13,9 +13,11 @@ Plaid bills per connection pull, so frequent syncing runs up cost. There's no ce
 ## Capabilities
 
 ### New Capabilities
+
 - `sync-rate-limit`: the per-connection sync ceiling — its admin configuration, the rolling-window per-connection counting rule, and the skip-and-continue behavior when a connection is over its limit.
 
 ### Modified Capabilities
+
 - `transaction-sync`: `POST /sync` excludes accounts belonging to over-limit connections before the run; the request still succeeds for the rest.
 
 ## Impact

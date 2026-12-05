@@ -10,7 +10,9 @@ export type OutcomeSummary = {
   imported: number;
 };
 
-export function outcomeSummary(runs: { status: string; total_imported: number }[]): OutcomeSummary {
+export function outcomeSummary(
+  runs: { status: string; total_imported: number }[],
+): OutcomeSummary {
   let succeeded = 0;
   let failed = 0;
   let imported = 0;
@@ -20,5 +22,11 @@ export function outcomeSummary(runs: { status: string; total_imported: number }[
     else if (r.status === "failure") failed++;
   }
   const finished = succeeded + failed;
-  return { runs: finished, succeeded, failed, rate: finished ? succeeded / finished : null, imported };
+  return {
+    runs: finished,
+    succeeded,
+    failed,
+    rate: finished ? succeeded / finished : null,
+    imported,
+  };
 }

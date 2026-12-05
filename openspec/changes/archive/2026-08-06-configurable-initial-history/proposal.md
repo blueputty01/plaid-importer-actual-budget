@@ -13,9 +13,11 @@ On first link, Plaid decides how much transaction history to make available base
 ## Capabilities
 
 ### New Capabilities
+
 - `initial-history-window`: admin-configurable depth of initial transaction history requested from Plaid at link time, stored as a setting and validated to the 90–730 day range with a 90-day default.
 
 ### Modified Capabilities
+
 - `plaid-link`: the link-token creation requirement now additionally passes `transactions.days_requested`, sourced from the `initial-history-window` setting (falling back to the default when unset).
 
 ## Impact

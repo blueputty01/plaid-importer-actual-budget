@@ -14,8 +14,17 @@ export function navigate(to: string, { replace = false } = {}): void {
 }
 
 /** Whether a click on this link should be handled in the app rather than by the browser. */
-export function inAppHref(href: string, origin: string, opts: { target?: string; download?: boolean; modified?: boolean }): string | null {
-  if (opts.modified || opts.download || (opts.target && opts.target !== "_self")) return null;
+export function inAppHref(
+  href: string,
+  origin: string,
+  opts: { target?: string; download?: boolean; modified?: boolean },
+): string | null {
+  if (
+    opts.modified ||
+    opts.download ||
+    (opts.target && opts.target !== "_self")
+  )
+    return null;
   let url: URL;
   try {
     url = new URL(href, origin);
@@ -30,7 +39,13 @@ export type Route = PageMatch & { path: string; search: URLSearchParams };
 
 function current(): Route | null {
   const m = matchPage(location.pathname);
-  return m ? { ...m, path: location.pathname, search: new URLSearchParams(location.search) } : null;
+  return m
+    ? {
+        ...m,
+        path: location.pathname,
+        search: new URLSearchParams(location.search),
+      }
+    : null;
 }
 
 /** The current page; re-renders on navigation and back/forward. */

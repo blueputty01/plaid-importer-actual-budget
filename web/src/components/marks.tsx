@@ -4,7 +4,13 @@
 
 import { useI18n } from "../i18n";
 
-export function Meter(props: { value: number; max: number; label: string; detail?: string | undefined; full?: boolean }) {
+export function Meter(props: {
+  value: number;
+  max: number;
+  label: string;
+  detail?: string | undefined;
+  full?: boolean;
+}) {
   const width = props.max ? Math.min(100, (props.value / props.max) * 100) : 0;
   return (
     <div className="meter-row">
@@ -19,15 +25,31 @@ export function Meter(props: { value: number; max: number; label: string; detail
   );
 }
 
-const FRESH_TONE = { fresh: "ok", stale: "warn", old: "error", relink: "error", never: "" } as const;
+const FRESH_TONE = {
+  fresh: "ok",
+  stale: "warn",
+  old: "error",
+  relink: "error",
+  never: "",
+} as const;
 export type Freshness = keyof typeof FRESH_TONE;
 
 export function FreshnessChip({ kind }: { kind: Freshness }) {
   const { t } = useI18n();
-  return <span className={`chip ${FRESH_TONE[kind]}`}>{t(`insights.freshness.${kind}`)}</span>;
+  return (
+    <span className={`chip ${FRESH_TONE[kind]}`}>
+      {t(`insights.freshness.${kind}`)}
+    </span>
+  );
 }
 
-export function Chip({ tone = "", children }: { tone?: "" | "info" | "ok" | "warn" | "error"; children: string }) {
+export function Chip({
+  tone = "",
+  children,
+}: {
+  tone?: "" | "info" | "ok" | "warn" | "error";
+  children: string;
+}) {
   return <span className={`chip ${tone}`}>{children}</span>;
 }
 

@@ -16,12 +16,22 @@ const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 /** "07:00" as the viewer's clock reads it ("7:00 AM", "07:00"). */
 export function clock(hhmm: string, lang: string): string {
   const [h, m] = hhmm.split(":").map(Number);
-  return new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h ?? 0, m ?? 0)));
+  return new Intl.DateTimeFormat(lang, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2000, 0, 1, h ?? 0, m ?? 0)));
 }
 
 function cadence(s: ScheduleView, { t, lang }: I18n): string {
-  const days = (s.daysOfWeek ?? []).map((d) => t(`schedules.day.${DAY_KEYS[d]}`)).join(", ");
-  return t("schedules.cadence", { days, time: clock(s.timeOfDay ?? "00:00", lang), n: s.repeatWeeks ?? 1 });
+  const days = (s.daysOfWeek ?? [])
+    .map((d) => t(`schedules.day.${DAY_KEYS[d]}`))
+    .join(", ");
+  return t("schedules.cadence", {
+    days,
+    time: clock(s.timeOfDay ?? "00:00", lang),
+    n: s.repeatWeeks ?? 1,
+  });
 }
 
 export function Schedules() {
@@ -52,23 +62,38 @@ export function Schedules() {
         description={t("schedules.desc")}
         actions={
           hasBanks ? (
-            <IconButton href="/schedules/new" tone="primary" label={t("schedules.new")}>
+            <IconButton
+              href="/schedules/new"
+              tone="primary"
+              label={t("schedules.new")}
+            >
               <FiPlus aria-hidden="true" />
             </IconButton>
           ) : (
-            data && <span className="muted small">{t("schedules.needConnections")}</span>
+            data && (
+              <span className="muted small">
+                {t("schedules.needConnections")}
+              </span>
+            )
           )
         }
       />
       {error && <Notice tone="error">{errorText(t, error)}</Notice>}
       {problem && (
-        <Notice tone="error" onDismiss={() => setProblem(null)} dismissLabel={t("shell.dismiss")}>
+        <Notice
+          tone="error"
+          onDismiss={() => setProblem(null)}
+          dismissLabel={t("shell.dismiss")}
+        >
           {problem}
         </Notice>
       )}
 
       {data && schedules.length === 0 && (
-        <EmptyState title={t("schedules.none")} description={t("schedules.newDesc")}>
+        <EmptyState
+          title={t("schedules.none")}
+          description={t("schedules.newDesc")}
+        >
           {hasBanks && (
             <a className="primary" href="/schedules/new">
               <FiPlus aria-hidden="true" />
@@ -80,25 +105,41 @@ export function Schedules() {
 
       {data && schedules.length > 0 && (
         <div className="stack">
-          <Panel title={t("schedules.week.title")} description={t("schedules.week.desc")}>
+          <Panel
+            title={t("schedules.week.title")}
+            description={t("schedules.week.desc")}
+          >
             <ol className="week">
               {data.week.map((d) => (
-                <li key={d.date} className={`week-day${d.date === today ? " today" : ""}`}>
+                <li
+                  key={d.date}
+                  className={`week-day${d.date === today ? " today" : ""}`}
+                >
                   <span className="week-date">
                     <b>{weekday(d.date)}</b>
-                    <span>{d.date === today ? t("schedules.week.today") : day(d.date)}</span>
+                    <span>
+                      {d.date === today
+                        ? t("schedules.week.today")
+                        : day(d.date)}
+                    </span>
                   </span>
                   {d.runs.length ? (
                     <ul className="week-runs">
                       {d.runs.map((r) => (
-                        <li key={`${r.scheduleId}-${r.at}`} className="week-run" title={dateTime(r.at)}>
+                        <li
+                          key={`${r.scheduleId}-${r.at}`}
+                          className="week-run"
+                          title={dateTime(r.at)}
+                        >
                           <b>{time(r.at)}</b>
                           <span>{r.name}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <span className="week-empty">{t("schedules.week.none")}</span>
+                    <span className="week-empty">
+                      {t("schedules.week.none")}
+                    </span>
                   )}
                 </li>
               ))}
@@ -110,34 +151,68 @@ export function Schedules() {
               {schedules.map((s) => {
                 const name = s.name || s.connectionNames.join(", ");
                 return (
-                  <li key={s.id} className={`row${!s.isLegacy && !s.enabled ? " muted-row" : ""}`}>
+                  <li
+                    key={s.id}
+                    className={`row${!s.isLegacy && !s.enabled ? " muted-row" : ""}`}
+                  >
                     <span className="row-main">
                       <span className="row-title">
                         {name}
-                        {s.isLegacy ? <Chip tone="warn">{t("schedules.legacy.chip")}</Chip> : <Chip tone={s.enabled ? "ok" : ""}>{s.enabled ? t("schedules.statusActive") : t("schedules.statusPaused")}</Chip>}
+                        {s.isLegacy ? (
+                          <Chip tone="warn">{t("schedules.legacy.chip")}</Chip>
+                        ) : (
+                          <Chip tone={s.enabled ? "ok" : ""}>
+                            {s.enabled
+                              ? t("schedules.statusActive")
+                              : t("schedules.statusPaused")}
+                          </Chip>
+                        )}
                       </span>
                       {s.isLegacy ? (
                         <span className="row-secondary">
-                          {t("schedules.legacy.interval", { hours: s.intervalHours ?? 0 })} · {t("schedules.legacy.warning")} {t("schedules.legacy.hint")}
+                          {t("schedules.legacy.interval", {
+                            hours: s.intervalHours ?? 0,
+                          })}{" "}
+                          · {t("schedules.legacy.warning")}{" "}
+                          {t("schedules.legacy.hint")}
                         </span>
                       ) : (
                         <>
-                          <span className="row-secondary">{cadence(s, i18n)}</span>
+                          <span className="row-secondary">
+                            {cadence(s, i18n)}
+                          </span>
                           <span className="row-secondary">
                             {s.connectionNames.join(", ")}
-                            {s.enabled && s.nextRunAt && ` · ${t("schedules.next", { when: dateTime(s.nextRunAt) })}`}
+                            {s.enabled &&
+                              s.nextRunAt &&
+                              ` · ${t("schedules.next", { when: dateTime(s.nextRunAt) })}`}
                           </span>
                         </>
                       )}
                     </span>
                     <span className="row-actions">
                       {!s.isLegacy && (
-                        <IconButton label={`${s.enabled ? t("schedules.disable") : t("schedules.enable")}: ${name}`} onClick={() => void act(() => api.toggleSchedule(s.id))}>
-                          {s.enabled ? <FiToggleRight aria-hidden="true" /> : <FiToggleLeft aria-hidden="true" />}
+                        <IconButton
+                          label={`${s.enabled ? t("schedules.disable") : t("schedules.enable")}: ${name}`}
+                          onClick={() =>
+                            void act(() => api.toggleSchedule(s.id))
+                          }
+                        >
+                          {s.enabled ? (
+                            <FiToggleRight aria-hidden="true" />
+                          ) : (
+                            <FiToggleLeft aria-hidden="true" />
+                          )}
                         </IconButton>
                       )}
                       <EditLink href={`/schedules/${s.id}/edit`} name={name} />
-                      <ConfirmButton label={`${t("common.delete")}: ${name}`} question={t("schedules.deleteConfirm")} onConfirm={() => void act(() => api.deleteSchedule(s.id))} />
+                      <ConfirmButton
+                        label={`${t("common.delete")}: ${name}`}
+                        question={t("schedules.deleteConfirm")}
+                        onConfirm={() =>
+                          void act(() => api.deleteSchedule(s.id))
+                        }
+                      />
                     </span>
                   </li>
                 );

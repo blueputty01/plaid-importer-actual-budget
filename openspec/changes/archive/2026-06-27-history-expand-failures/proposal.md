@@ -16,9 +16,11 @@ No other change to the History page, columns, or recorded data.
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `sync-history`: the per-account drill-down is offered for runs that imported at
   least one transaction or that failed; successful runs that imported nothing
   remain non-expandable.

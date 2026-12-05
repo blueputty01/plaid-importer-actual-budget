@@ -30,9 +30,11 @@ presentation-only. The scheduler, recurrence math, fan-out, and the
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `sync-scheduling`: schedules gain an optional custom name (stored, set on
   create/edit, displayed with a connection-name fallback), and the list row
   presentation is restructured into name+status / recurrence / connections+next

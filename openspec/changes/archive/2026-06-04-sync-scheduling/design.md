@@ -5,11 +5,13 @@
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Per-profile schedules selecting which Plaid accounts to sync and how often.
 - Reuse the existing orchestrator and per-profile drain unchanged, just with `triggeredBy="scheduled"`.
 - Visible manual-vs-scheduled distinction in history.
 
 **Non-Goals:**
+
 - Per-schedule setting overrides (reuse stored profile settings).
 - External/distributed cron, clustering, missed-run catch-up beyond a normal next-run drain.
 - Failure notifications/alerting (history already records outcomes).

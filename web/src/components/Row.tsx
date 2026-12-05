@@ -24,7 +24,9 @@ export function Row(props: {
       )}
       <span className="row-main">
         <span className="row-title">{props.title}</span>
-        {props.secondary && <span className="row-secondary">{props.secondary}</span>}
+        {props.secondary && (
+          <span className="row-secondary">{props.secondary}</span>
+        )}
       </span>
       {props.aside && <span className="row-aside">{props.aside}</span>}
       {props.actions && <span className="row-actions">{props.actions}</span>}
@@ -44,12 +46,24 @@ export function IconButton(props: {
   const cls = `icon-button${props.tone ? ` ${props.tone}` : ""}`;
   if (props.href)
     return (
-      <a className={cls} href={props.href} aria-label={props.label} title={props.label}>
+      <a
+        className={cls}
+        href={props.href}
+        aria-label={props.label}
+        title={props.label}
+      >
         {props.children}
       </a>
     );
   return (
-    <button type="button" className={cls} onClick={props.onClick} disabled={props.disabled} aria-label={props.label} title={props.label}>
+    <button
+      type="button"
+      className={cls}
+      onClick={props.onClick}
+      disabled={props.disabled}
+      aria-label={props.label}
+      title={props.label}
+    >
       {props.children}
     </button>
   );
@@ -65,7 +79,13 @@ export function EditLink({ href, name }: { href: string; name: string }) {
 }
 
 /** Deletes after the browser's confirm dialog, as Media Insights does. */
-export function ConfirmButton(props: { label: string; question: string; onConfirm: () => void; disabled?: boolean; children?: ReactNode }) {
+export function ConfirmButton(props: {
+  label: string;
+  question: string;
+  onConfirm: () => void;
+  disabled?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <IconButton
       label={props.label}

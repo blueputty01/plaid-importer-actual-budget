@@ -24,9 +24,11 @@ banner. Presentation only.
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `sync-history`: the per-account drill-down is toggled from the run's own row and
   is offered only for runs that imported at least one transaction; runs that
   imported nothing render as plain rows.

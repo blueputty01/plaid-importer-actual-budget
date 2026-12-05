@@ -1,6 +1,10 @@
 // Small pieces several page view models share.
 
-import { schedules, type PlaidAccountRow, type PlaidItemRow } from "../db/queries.js";
+import {
+  schedules,
+  type PlaidAccountRow,
+  type PlaidItemRow,
+} from "../db/queries.js";
 
 export const DAY_MS = 86_400_000;
 
@@ -13,10 +17,19 @@ export type AccountView = {
 };
 
 export function toAccountView(a: PlaidAccountRow): AccountView {
-  return { plaidAccountId: a.plaid_account_id, name: a.name, mask: a.mask, type: a.type, accessStatus: a.access_status };
+  return {
+    plaidAccountId: a.plaid_account_id,
+    name: a.name,
+    mask: a.mask,
+    type: a.type,
+    accessStatus: a.access_status,
+  };
 }
 
-export function accountsForItem(all: PlaidAccountRow[], item: PlaidItemRow): PlaidAccountRow[] {
+export function accountsForItem(
+  all: PlaidAccountRow[],
+  item: PlaidItemRow,
+): PlaidAccountRow[] {
   return all.filter((a) => a.item_id === item.id);
 }
 
@@ -36,7 +49,8 @@ export function nextRunByItem(userId: number): Map<string, number> {
     if (s.enabled !== 1 || s.next_run_at === null) continue;
     for (const id of scheduleItemIds(s.plaid_item_ids)) {
       const prev = next.get(id);
-      if (prev === undefined || s.next_run_at < prev) next.set(id, s.next_run_at);
+      if (prev === undefined || s.next_run_at < prev)
+        next.set(id, s.next_run_at);
     }
   }
   return next;

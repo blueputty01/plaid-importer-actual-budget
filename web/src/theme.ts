@@ -14,7 +14,8 @@ function stored(): Theme | null {
   }
 }
 
-const systemTheme = (): Theme => (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const systemTheme = (): Theme =>
+  matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
 export function useTheme(): [Theme, () => void] {
   const [picked, setPicked] = useState<Theme | null>(stored);
@@ -30,7 +31,9 @@ export function useTheme(): [Theme, () => void] {
   const theme = picked ?? system;
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0f1820" : "#1d5286");
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0f1820" : "#1d5286");
   }, [theme]);
 
   const toggle = () => {

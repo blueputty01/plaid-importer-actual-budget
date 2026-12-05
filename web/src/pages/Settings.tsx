@@ -13,7 +13,10 @@ import { useData } from "../useData";
 export function Settings() {
   const { t } = useI18n();
   const { data, error, set, reload } = useData(api.settings);
-  const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    tone: "ok" | "error";
+    text: string;
+  } | null>(null);
 
   /** Saves one panel; the server answers with the settings as they now stand. */
   async function save(write: () => Promise<SettingsView>): Promise<boolean> {
@@ -23,17 +26,31 @@ export function Settings() {
       setNotice({ tone: "ok", text: t("settings.saved") });
       return true;
     } catch (e) {
-      setNotice({ tone: "error", text: errorText(t, e instanceof ApiError ? e.code : "network", { min: data?.minHistoryDays ?? 0, max: data?.maxHistoryDays ?? 0 }) });
+      setNotice({
+        tone: "error",
+        text: errorText(t, e instanceof ApiError ? e.code : "network", {
+          min: data?.minHistoryDays ?? 0,
+          max: data?.maxHistoryDays ?? 0,
+        }),
+      });
       return false;
     }
   }
 
   return (
     <>
-      <PageIntro eyebrow={t("settings.eyebrow")} title={t("settings.title")} description={t("settings.lede")} />
+      <PageIntro
+        eyebrow={t("settings.eyebrow")}
+        title={t("settings.title")}
+        description={t("settings.lede")}
+      />
       {error && <Notice tone="error">{errorText(t, error)}</Notice>}
       {notice && (
-        <Notice tone={notice.tone} onDismiss={() => setNotice(null)} dismissLabel={t("shell.dismiss")}>
+        <Notice
+          tone={notice.tone}
+          onDismiss={() => setNotice(null)}
+          dismissLabel={t("shell.dismiss")}
+        >
           {notice.text}
         </Notice>
       )}
@@ -44,14 +61,21 @@ export function Settings() {
             <SyncLimit settings={data} save={save} />
             <InitialHistory settings={data} save={save} />
           </div>
-          <AllProfiles settings={data} onDeleted={() => void reload()} onError={(text) => setNotice({ tone: "error", text })} />
+          <AllProfiles
+            settings={data}
+            onDeleted={() => void reload()}
+            onError={(text) => setNotice({ tone: "error", text })}
+          />
         </div>
       )}
     </>
   );
 }
 
-type PanelProps = { settings: SettingsView; save: (write: () => Promise<SettingsView>) => Promise<boolean> };
+type PanelProps = {
+  settings: SettingsView;
+  save: (write: () => Promise<SettingsView>) => Promise<boolean>;
+};
 
 function SaveButton() {
   const { t } = useI18n();
@@ -63,7 +87,13 @@ function SaveButton() {
   );
 }
 
-function SettingsForm({ onSubmit, children }: { onSubmit: () => void; children: ReactNode }) {
+function SettingsForm({
+  onSubmit,
+  children,
+}: {
+  onSubmit: () => void;
+  children: ReactNode;
+}) {
   return (
     <form
       onSubmit={(e: FormEvent) => {
@@ -82,24 +112,53 @@ function Secret({ settings, save }: PanelProps) {
   const [shown, setShown] = useState(false);
   const [next, setNext] = useState("");
   return (
-    <Panel title={t("settings.regSecret")} description={t("settings.regSecretHelp")}>
+    <Panel
+      title={t("settings.regSecret")}
+      description={t("settings.regSecretHelp")}
+    >
       {settings.currentSecret ? (
         <label className="spaced">
           {t("settings.currentSecret")}
           <span className="input-row">
-            <input type={shown ? "text" : "password"} value={settings.currentSecret} readOnly onFocus={(e) => e.target.select()} className="mono" />
-            <IconButton label={t("settings.showHide")} onClick={() => setShown(!shown)}>
-              {shown ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
+            <input
+              type={shown ? "text" : "password"}
+              value={settings.currentSecret}
+              readOnly
+              onFocus={(e) => e.target.select()}
+              className="mono"
+            />
+            <IconButton
+              label={t("settings.showHide")}
+              onClick={() => setShown(!shown)}
+            >
+              {shown ? (
+                <FiEyeOff aria-hidden="true" />
+              ) : (
+                <FiEye aria-hidden="true" />
+              )}
             </IconButton>
           </span>
         </label>
       ) : (
         <Notice tone="warn">{t("settings.noSecret")}</Notice>
       )}
-      <SettingsForm onSubmit={() => void save(() => api.setRegistrationSecret(next)).then((ok) => ok && setNext(""))}>
+      <SettingsForm
+        onSubmit={() =>
+          void save(() => api.setRegistrationSecret(next)).then(
+            (ok) => ok && setNext(""),
+          )
+        }
+      >
         <label>
-          {settings.currentSecret ? t("settings.changeSecret") : t("settings.setSecret")}
-          <input value={next} onChange={(e) => setNext(e.target.value)} autoComplete="off" required />
+          {settings.currentSecret
+            ? t("settings.changeSecret")
+            : t("settings.setSecret")}
+          <input
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+            autoComplete="off"
+            required
+          />
         </label>
       </SettingsForm>
     </Panel>
@@ -115,16 +174,33 @@ function SyncLimit({ settings, save }: PanelProps) {
     setHours(settings.syncWindowHours);
   }, [settings.syncMax, settings.syncWindowHours]);
   return (
-    <Panel title={t("settings.syncLimit")} description={t("settings.syncLimitHelp")}>
-      <SettingsForm onSubmit={() => void save(() => api.setSyncLimit(max, hours))}>
+    <Panel
+      title={t("settings.syncLimit")}
+      description={t("settings.syncLimitHelp")}
+    >
+      <SettingsForm
+        onSubmit={() => void save(() => api.setSyncLimit(max, hours))}
+      >
         <div className="field-row">
           <label>
             {t("settings.syncMax")}
-            <input type="number" min={0} step={1} value={max} onChange={(e) => setMax(e.target.value)} />
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={max}
+              onChange={(e) => setMax(e.target.value)}
+            />
           </label>
           <label>
             {t("settings.syncWindow")}
-            <input type="number" min={0} step={1} value={hours} onChange={(e) => setHours(e.target.value)} />
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+            />
           </label>
         </div>
       </SettingsForm>
@@ -135,16 +211,33 @@ function SyncLimit({ settings, save }: PanelProps) {
 function InitialHistory({ settings, save }: PanelProps) {
   const { t } = useI18n();
   const [days, setDays] = useState(String(settings.initialHistoryDays));
-  useEffect(() => setDays(String(settings.initialHistoryDays)), [settings.initialHistoryDays]);
+  useEffect(
+    () => setDays(String(settings.initialHistoryDays)),
+    [settings.initialHistoryDays],
+  );
   const range = { min: settings.minHistoryDays, max: settings.maxHistoryDays };
   return (
-    <Panel title={t("settings.initialHistory")} description={t("settings.initialHistoryHelp")}>
-      <SettingsForm onSubmit={() => void save(() => api.setInitialHistory(days))}>
+    <Panel
+      title={t("settings.initialHistory")}
+      description={t("settings.initialHistoryHelp")}
+    >
+      <SettingsForm
+        onSubmit={() => void save(() => api.setInitialHistory(days))}
+      >
         <label>
           {t("settings.initialHistoryDays", range)}
-          <input type="number" min={range.min} max={range.max} step={1} value={days} onChange={(e) => setDays(e.target.value)} required />
+          <input
+            type="number"
+            min={range.min}
+            max={range.max}
+            step={1}
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+            required
+          />
           <span className="field-hint">
-            {t("settings.initialHistoryScope")} {t("settings.initialHistoryBilling")}
+            {t("settings.initialHistoryScope")}{" "}
+            {t("settings.initialHistoryBilling")}
           </span>
         </label>
       </SettingsForm>
@@ -152,10 +245,21 @@ function InitialHistory({ settings, save }: PanelProps) {
   );
 }
 
-function AllProfiles({ settings, onDeleted, onError }: { settings: SettingsView; onDeleted: () => void; onError: (text: string) => void }) {
+function AllProfiles({
+  settings,
+  onDeleted,
+  onError,
+}: {
+  settings: SettingsView;
+  onDeleted: () => void;
+  onError: (text: string) => void;
+}) {
   const { t } = useI18n();
   return (
-    <Panel title={t("settings.allProfiles")} description={t("settings.allProfilesHelp")}>
+    <Panel
+      title={t("settings.allProfiles")}
+      description={t("settings.allProfilesHelp")}
+    >
       {settings.allProfiles.length === 0 ? (
         <p className="muted small">{t("settings.noProfiles")}</p>
       ) : (
@@ -175,7 +279,16 @@ function AllProfiles({ settings, onDeleted, onError }: { settings: SettingsView;
                   label={`${t("common.delete")}: ${p.name}`}
                   question={t("settings.deleteProfileConfirm")}
                   onConfirm={() =>
-                    void api.adminDeleteProfile(p.id).then(onDeleted, (e: unknown) => onError(errorText(t, e instanceof ApiError ? e.code : "network")))
+                    void api
+                      .adminDeleteProfile(p.id)
+                      .then(onDeleted, (e: unknown) =>
+                        onError(
+                          errorText(
+                            t,
+                            e instanceof ApiError ? e.code : "network",
+                          ),
+                        ),
+                      )
                   }
                 />
               </span>

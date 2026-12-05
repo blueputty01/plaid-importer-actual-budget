@@ -19,13 +19,16 @@ scheduled).
 - **THEN** that run still counts as one pull toward the connection's ceiling
 
 #### Scenario: Per-connection counting is batching-independent
+
 - **WHEN** a user syncs connection A and connection B in one run, versus two separate runs
 - **THEN** connection A is counted once and connection B is counted once in both cases
 
 #### Scenario: Counting is isolated per connection
+
 - **WHEN** connection A has been pulled `N` times in the window but connection B has not
 - **THEN** connection A is over its ceiling while connection B is still under it
 
 #### Scenario: Older runs roll off
+
 - **WHEN** a connection's earlier pulls are older than `X` hours
 - **THEN** those pulls no longer count toward that connection's ceiling

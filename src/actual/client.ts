@@ -68,8 +68,14 @@ export async function listBudgets(conn: {
       hasKey?: boolean;
     }>;
     return files
-      .filter((f): f is { groupId: string; name?: string; hasKey?: boolean } => Boolean(f.groupId))
-      .map((f) => ({ syncId: f.groupId, name: f.name ?? f.groupId, hasKey: Boolean(f.hasKey) }));
+      .filter((f): f is { groupId: string; name?: string; hasKey?: boolean } =>
+        Boolean(f.groupId),
+      )
+      .map((f) => ({
+        syncId: f.groupId,
+        name: f.name ?? f.groupId,
+        hasKey: Boolean(f.hasKey),
+      }));
   } finally {
     try {
       await actual.shutdown();
@@ -112,7 +118,9 @@ export async function withActual<T>(
     });
 
     if (conn.encryptionPassword && conn.encryptionPassword.length > 0) {
-      await actual.downloadBudget(conn.budgetId, { password: conn.encryptionPassword });
+      await actual.downloadBudget(conn.budgetId, {
+        password: conn.encryptionPassword,
+      });
     } else {
       await actual.downloadBudget(conn.budgetId);
     }

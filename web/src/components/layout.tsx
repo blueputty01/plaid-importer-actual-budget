@@ -4,7 +4,13 @@
 import type { ReactNode } from "react";
 import { FiAlertTriangle, FiCheckCircle, FiInfo, FiX } from "react-icons/fi";
 
-export function PageIntro(props: { eyebrow: string; title: string; description: string; actions?: ReactNode; meta?: ReactNode }) {
+export function PageIntro(props: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  actions?: ReactNode;
+  meta?: ReactNode;
+}) {
   return (
     <header className="page-intro">
       <div className="page-intro-text">
@@ -13,7 +19,9 @@ export function PageIntro(props: { eyebrow: string; title: string; description: 
         <p className="lede">{props.description}</p>
         {props.meta && <p className="muted small">{props.meta}</p>}
       </div>
-      {props.actions && <div className="page-intro-actions">{props.actions}</div>}
+      {props.actions && (
+        <div className="page-intro-actions">{props.actions}</div>
+      )}
     </header>
   );
 }
@@ -31,7 +39,9 @@ export function Panel(props: {
       <div className="panel-head">
         <div className="panel-head-main">
           <h3>{props.title}</h3>
-          {props.description && <p className="muted small">{props.description}</p>}
+          {props.description && (
+            <p className="muted small">{props.description}</p>
+          )}
           {props.meta && <div className="panel-meta">{props.meta}</div>}
         </div>
         {props.actions && <div className="panel-actions">{props.actions}</div>}
@@ -42,7 +52,13 @@ export function Panel(props: {
 }
 
 /** A heading and its one-line description, for a section that isn't a panel. */
-export function SectionHead({ title, description }: { title: string; description: string }) {
+export function SectionHead({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
   return (
     <div className="section-head">
       <h3>{title}</h3>
@@ -52,17 +68,36 @@ export function SectionHead({ title, description }: { title: string; description
 }
 
 export type Tone = "info" | "ok" | "warn" | "error";
-const TONE_ICON = { info: FiInfo, ok: FiCheckCircle, warn: FiAlertTriangle, error: FiAlertTriangle };
+const TONE_ICON = {
+  info: FiInfo,
+  ok: FiCheckCircle,
+  warn: FiAlertTriangle,
+  error: FiAlertTriangle,
+};
 
-export function Notice(props: { tone?: Tone; children: ReactNode; onDismiss?: () => void; dismissLabel?: string }) {
+export function Notice(props: {
+  tone?: Tone;
+  children: ReactNode;
+  onDismiss?: () => void;
+  dismissLabel?: string;
+}) {
   const tone = props.tone ?? "info";
   const Icon = TONE_ICON[tone];
   return (
-    <div className={`notice ${tone === "info" ? "" : tone}`} role={tone === "error" ? "alert" : "status"}>
+    <div
+      className={`notice ${tone === "info" ? "" : tone}`}
+      role={tone === "error" ? "alert" : "status"}
+    >
       <Icon aria-hidden="true" />
       <div className="notice-body">{props.children}</div>
       {props.onDismiss && (
-        <button type="button" className="icon-button" onClick={props.onDismiss} aria-label={props.dismissLabel} title={props.dismissLabel}>
+        <button
+          type="button"
+          className="icon-button"
+          onClick={props.onDismiss}
+          aria-label={props.dismissLabel}
+          title={props.dismissLabel}
+        >
           <FiX aria-hidden="true" />
         </button>
       )}
@@ -70,7 +105,11 @@ export function Notice(props: { tone?: Tone; children: ReactNode; onDismiss?: ()
   );
 }
 
-export function EmptyState(props: { title: string; description: string; children?: ReactNode }) {
+export function EmptyState(props: {
+  title: string;
+  description: string;
+  children?: ReactNode;
+}) {
   return (
     <section className="empty-state">
       <h3>{props.title}</h3>

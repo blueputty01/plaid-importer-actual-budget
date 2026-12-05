@@ -72,9 +72,7 @@
         "kind": "build",
         "isDefault": false
       },
-      "problemMatcher": [
-        "$tsc"
-      ],
+      "problemMatcher": ["$tsc"],
       "detail": "Type-check the server and the app (stands in for lint/format)"
     },
     {
@@ -89,9 +87,7 @@
       "type": "shell",
       "command": "npm run build",
       "group": "build",
-      "problemMatcher": [
-        "$tsc"
-      ],
+      "problemMatcher": ["$tsc"],
       "detail": "tsc + copy .eta/.sql assets into dist/, then vite build into dist/web"
     },
     {

@@ -13,12 +13,12 @@
 - [x] 2.3 When collecting added/modified into `pulled`, skip any txn whose `pending_transaction_id` is set — that txn goes into `promotionsByActualAccount` instead (mapped to the target's `actualAccountId`)
 - [x] 2.4 When collecting `delta.removed`, skip any entry whose `transaction_id` is in `pendingIdsBeingPromoted` — that entry's paired added is handling the row already
 - [x] 2.5 In the `withActual` block, for each Actual account that has either promotions or removals: build the imported_id map once, call `processPromotions` first, append any `fellThrough` promotions back into the imports list for that account, then call `processRemovals` with the same map
-- [x] 2.6 Record promotion outcomes in `sync_account_results` consistently with imports (count promotions as part of `txnsImported`, or as a separate field — pick one and document in the implementation PR) — *Implemented: successful promotions add to the matching plaidAccountId's `txnsImported` count alongside imports; fell-through promotions are counted as imports (they go through `importBatch`).*
+- [x] 2.6 Record promotion outcomes in `sync_account_results` consistently with imports (count promotions as part of `txnsImported`, or as a separate field — pick one and document in the implementation PR) — _Implemented: successful promotions add to the matching plaidAccountId's `txnsImported` count alongside imports; fell-through promotions are counted as imports (they go through `importBatch`)._
 
 ## 3. Tests
 
 - [x] 3.1 Add unit tests in `src/sync/lifecycle.test.ts` for `processPromotions`: hit case updates the row with the expected fields and excludes payee/payee_name; miss case returns the promotion in `fellThrough` and does not call `updateTransaction`
-- [x] 3.2 Add a test that promotion-paired removed entries are filtered out of the deletion list (use the existing `processRemovals` test scaffolding with a fake api) — *Implemented as a `bucketDelta` test; the filtering happens at bucketing time, not in `processRemovals`.*
+- [x] 3.2 Add a test that promotion-paired removed entries are filtered out of the deletion list (use the existing `processRemovals` test scaffolding with a fake api) — _Implemented as a `bucketDelta` test; the filtering happens at bucketing time, not in `processRemovals`._
 - [x] 3.3 Add a test that an orphan `added` (with `pending_transaction_id` but no paired `removed` in the same delta) still triggers the promotion path
 - [x] 3.4 Add a test that `pending_visible=false` doesn't block promotion when the row happens to exist (covers the "flipped mid-flight" edge case)
 

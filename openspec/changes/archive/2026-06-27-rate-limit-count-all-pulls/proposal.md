@@ -26,9 +26,11 @@ recorded results are unaffected (no duplicate marker).
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `sync-rate-limit`: clarifies that a connection's pull count includes every run
   that pulled the connection from Plaid — including no-op pulls (0 imported) and
   pulls of connections with no mapped profile — by guaranteeing each successful

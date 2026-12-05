@@ -102,14 +102,14 @@ starts Vite first, then the server under the debugger.
 
 ### Key settings (`.env`)
 
-| Variable | What it does |
-| --- | --- |
-| `APP_URL` | Public HTTPS URL of the app (also the base of the Plaid OAuth redirect). |
-| `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` | Your Plaid credentials. Set `PLAID_ENV=production`. |
-| `ACTUAL_SERVER_URL`, `ACTUAL_SERVER_PASSWORD` | Optional. Defaults the new profile form uses if you don't enter them (URL pre-filled; blank password falls back to this). Budgets are chosen per profile in the app. |
-| `APP_USER`, `APP_PASSWORD` | Seed the first admin account. |
-| `SESSION_SECRET` | Signs login cookies (`openssl rand -hex 32`). |
-| `TOKEN_ENCRYPTION_KEY` | Encrypts Plaid tokens and profile secrets at rest (`openssl rand -base64 32`). Keep it stable; rotating it makes stored secrets unreadable. |
+| Variable                                       | What it does                                                                                                                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`                                      | Public HTTPS URL of the app (also the base of the Plaid OAuth redirect).                                                                                             |
+| `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` | Your Plaid credentials. Set `PLAID_ENV=production`.                                                                                                                  |
+| `ACTUAL_SERVER_URL`, `ACTUAL_SERVER_PASSWORD`  | Optional. Defaults the new profile form uses if you don't enter them (URL pre-filled; blank password falls back to this). Budgets are chosen per profile in the app. |
+| `APP_USER`, `APP_PASSWORD`                     | Seed the first admin account.                                                                                                                                        |
+| `SESSION_SECRET`                               | Signs login cookies (`openssl rand -hex 32`).                                                                                                                        |
+| `TOKEN_ENCRYPTION_KEY`                         | Encrypts Plaid tokens and profile secrets at rest (`openssl rand -base64 32`). Keep it stable; rotating it makes stored secrets unreadable.                          |
 
 `APP_USER`/`APP_PASSWORD` are **seed-only**: on first boot they create your admin
 account, then they're ignored. The `ACTUAL_*` values are optional defaults for

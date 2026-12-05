@@ -25,45 +25,48 @@ export function registerLinkRoutes(app: FastifyInstance): void {
     }
   });
 
-  app.post<{ Body: { public_token?: string } }>("/link/exchange", async (req, reply) => {
-    const publicToken = req.body.public_token;
-    if (typeof publicToken !== "string" || publicToken.length === 0) {
-      return reply.code(400).send({ error: "public_token required" });
-    }
-
-    const userId = requireUserId(req, reply);
-    if (userId === undefined) return;
-
-    try {
-      const result = await exchangePublicToken(publicToken);
-
-      plaidItems.upsert({
-        id: result.itemId,
-        institutionId: result.institutionId,
-        institutionName: result.institutionName,
-        accessTokenEnc: encrypt(result.accessToken),
-        ownerUserId: userId,
-      });
-
-      for (const acct of result.accounts) {
-        plaidAccounts.upsert({
-          itemId: result.itemId,
-          plaidAccountId: acct.account_id,
-          name: acct.name,
-          officialName: acct.official_name ?? null,
-          mask: acct.mask ?? null,
-          type: acct.type ?? null,
-          subtype: acct.subtype ?? null,
-          persistentAccountId: acct.persistent_account_id ?? null,
-        });
+  app.post<{ Body: { public_token?: string } }>(
+    "/link/exchange",
+    async (req, reply) => {
+      const publicToken = req.body.public_token;
+      if (typeof publicToken !== "string" || publicToken.length === 0) {
+        return reply.code(400).send({ error: "public_token required" });
       }
 
-      return reply.send({ ok: true, item_id: result.itemId });
-    } catch (err) {
-      app.log.error({ err }, "link_exchange_failed");
-      return reply.code(502).send({ error: "plaid_exchange_failed" });
-    }
-  });
+      const userId = requireUserId(req, reply);
+      if (userId === undefined) return;
+
+      try {
+        const result = await exchangePublicToken(publicToken);
+
+        plaidItems.upsert({
+          id: result.itemId,
+          institutionId: result.institutionId,
+          institutionName: result.institutionName,
+          accessTokenEnc: encrypt(result.accessToken),
+          ownerUserId: userId,
+        });
+
+        for (const acct of result.accounts) {
+          plaidAccounts.upsert({
+            itemId: result.itemId,
+            plaidAccountId: acct.account_id,
+            name: acct.name,
+            officialName: acct.official_name ?? null,
+            mask: acct.mask ?? null,
+            type: acct.type ?? null,
+            subtype: acct.subtype ?? null,
+            persistentAccountId: acct.persistent_account_id ?? null,
+          });
+        }
+
+        return reply.send({ ok: true, item_id: result.itemId });
+      } catch (err) {
+        app.log.error({ err }, "link_exchange_failed");
+        return reply.code(502).send({ error: "plaid_exchange_failed" });
+      }
+    },
+  );
 
   app.post<{ Params: { itemId: string } }>(
     "/link/items/:itemId/update-token",
@@ -139,7 +142,10 @@ export function registerLinkRoutes(app: FastifyInstance): void {
             persistentAccountId: acct.persistent_account_id ?? null,
           });
         }
-        plaidAccounts.deselectMissing(item.id, accounts.map((a) => a.account_id));
+        plaidAccounts.deselectMissing(
+          item.id,
+          accounts.map((a) => a.account_id),
+        );
         return reply.send({ ok: true });
       } catch (err) {
         app.log.error({ err, itemId: item.id }, "refresh_accounts_failed");
@@ -155,7 +161,10 @@ export function registerLinkRoutes(app: FastifyInstance): void {
       if (userId === undefined) return;
       const item = plaidItems.getOwned(req.params.itemId, userId);
       if (!item) return reply.code(404).send({ error: "item_not_found" });
-      const account = plaidAccounts.getByPlaidIdOwned(req.params.plaidAccountId, userId);
+      const account = plaidAccounts.getByPlaidIdOwned(
+        req.params.plaidAccountId,
+        userId,
+      );
       if (!account || account.item_id !== item.id) {
         return reply.code(404).send({ error: "account_not_found" });
       }
@@ -194,7 +203,9 @@ export function registerLinkRoutes(app: FastifyInstance): void {
           return reply.code(204).send();
         }
         app.log.error({ err, itemId: item.id }, "item_remove_failed");
-        return reply.code(502).send({ error: "plaid_item_remove_failed", code });
+        return reply
+          .code(502)
+          .send({ error: "plaid_item_remove_failed", code });
       }
     },
   );

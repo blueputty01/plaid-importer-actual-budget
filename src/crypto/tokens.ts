@@ -22,7 +22,13 @@ export function decrypt(b64: string): string {
   const nonce = raw.subarray(0, NONCE_LEN);
   const tag = raw.subarray(NONCE_LEN, NONCE_LEN + TAG_LEN);
   const enc = raw.subarray(NONCE_LEN + TAG_LEN);
-  const decipher = crypto.createDecipheriv(ALGO, config.encryptionKeyBytes, nonce);
+  const decipher = crypto.createDecipheriv(
+    ALGO,
+    config.encryptionKeyBytes,
+    nonce,
+  );
   decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
+  return Buffer.concat([decipher.update(enc), decipher.final()]).toString(
+    "utf8",
+  );
 }

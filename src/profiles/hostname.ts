@@ -16,7 +16,10 @@ export function isBlockedIp(ip: string): boolean {
 
 function isBlockedIpv4(ip: string): boolean {
   const parts = ip.split(".").map((p) => Number.parseInt(p, 10));
-  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+  if (
+    parts.length !== 4 ||
+    parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)
+  ) {
     return true;
   }
   const [a, b] = parts as [number, number, number, number];
@@ -71,7 +74,9 @@ export async function assertSafeServerUrl(
   // If the host is itself an IP literal, check it directly.
   if (net.isIP(host) !== 0) {
     if (isBlockedIp(host)) {
-      throw new UnsafeServerUrlError("Server URL host is a private or loopback address.");
+      throw new UnsafeServerUrlError(
+        "Server URL host is a private or loopback address.",
+      );
     }
     return url;
   }

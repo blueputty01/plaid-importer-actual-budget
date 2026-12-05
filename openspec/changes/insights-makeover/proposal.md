@@ -87,6 +87,7 @@ posts; nothing in the repo does).
 ## Capabilities
 
 ### New Capabilities
+
 - `visual-design-system`: the shared look and interaction rules every page uses:
   tokens and themes, typography, shell (header tools + tab strip), page and panel
   scaffolding, data marks (hero figure, metric, bar list, column chart, meter,
@@ -98,6 +99,7 @@ posts; nothing in the repo does).
   and the next seven days of scheduled runs. Read-only and local-only.
 
 ### Modified Capabilities
+
 - `app-navigation`: the nav becomes a tab strip with an active state and header
   tools; signed-in pages are one client app that switches pages and applies
   actions without full reloads; the dashboard's required content changes (hero

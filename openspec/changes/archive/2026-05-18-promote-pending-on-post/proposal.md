@@ -14,9 +14,11 @@ When a Plaid pending transaction posts, today's importer hard-deletes the pendin
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none — this change extends the existing transaction-sync capability -->
 
 ### Modified Capabilities
+
 - `transaction-sync`: adds a new requirement for in-place promotion of pending→posted transactions, and narrows the existing "Removed transactions are deleted from Actual" requirement to scope it to removals that are NOT part of a promotion pair.
 
 ## Impact

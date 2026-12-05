@@ -53,7 +53,8 @@ function viteMissing() {
 function loadShell(): () => string {
   if (config.VITE_DEV_SERVER) {
     const template = path.join(ROOT, "web", "index.html");
-    return () => devShell(fs.readFileSync(template, "utf8"), config.VITE_DEV_SERVER);
+    return () =>
+      devShell(fs.readFileSync(template, "utf8"), config.VITE_DEV_SERVER);
   }
   const built = path.join(APP_BUILD_DIR, "index.html");
   let cached: string | undefined;
@@ -62,7 +63,11 @@ function loadShell(): () => string {
 
 export async function registerAppRoutes(app: FastifyInstance): Promise<void> {
   if (fs.existsSync(APP_BUILD_DIR)) {
-    await app.register(fastifyStatic, { root: APP_BUILD_DIR, prefix: APP_BASE, decorateReply: false });
+    await app.register(fastifyStatic, {
+      root: APP_BUILD_DIR,
+      prefix: APP_BASE,
+      decorateReply: false,
+    });
   }
   const shell = loadShell();
   for (const url of Object.values(PAGES)) {
@@ -71,9 +76,15 @@ export async function registerAppRoutes(app: FastifyInstance): Promise<void> {
       try {
         html = shell();
       } catch {
-        return reply.code(503).type("text/plain").send("The app hasn't been built yet: run `npm run build`.");
+        return reply
+          .code(503)
+          .type("text/plain")
+          .send("The app hasn't been built yet: run `npm run build`.");
       }
-      return reply.type("text/html; charset=utf-8").header("cache-control", "no-store").send(html);
+      return reply
+        .type("text/html; charset=utf-8")
+        .header("cache-control", "no-store")
+        .send(html);
     });
   }
 }

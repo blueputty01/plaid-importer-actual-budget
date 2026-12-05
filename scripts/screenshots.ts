@@ -19,7 +19,9 @@ if (!fs.existsSync(path.join(BUILT, "index.html"))) {
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "api"), { recursive: true });
-fs.cpSync(path.resolve("public"), path.join(OUT, "static"), { recursive: true });
+fs.cpSync(path.resolve("public"), path.join(OUT, "static"), {
+  recursive: true,
+});
 fs.cpSync(BUILT, path.join(OUT, "static", "app"), { recursive: true });
 for (const [name, body] of Object.entries(demoApi(Date.now()))) {
   fs.writeFileSync(path.join(OUT, "api", `${name}.json`), JSON.stringify(body));

@@ -27,8 +27,16 @@ export function render(
   template: string,
   data: Record<string, unknown> = {},
 ): FastifyReply {
-  const locale = resolveLocale(reply.request?.headers["accept-language"], reply.request?.cookies?.[LOCALE_COOKIE]);
-  const enriched = { ...data, t: translator(locale), locale, version: displayVersion };
+  const locale = resolveLocale(
+    reply.request?.headers["accept-language"],
+    reply.request?.cookies?.[LOCALE_COOKIE],
+  );
+  const enriched = {
+    ...data,
+    t: translator(locale),
+    locale,
+    version: displayVersion,
+  };
   const body = eta.render(template, enriched);
   const html = eta.render("layout", { ...enriched, body });
   return reply.type("text/html; charset=utf-8").send(html);

@@ -1,7 +1,4 @@
-import {
-  syncOrphanDeletes,
-  type AccountMappingRow,
-} from "../db/queries.js";
+import { syncOrphanDeletes, type AccountMappingRow } from "../db/queries.js";
 
 export type RunLogger = {
   warn: (obj: object, msg?: string) => void;
@@ -38,15 +35,20 @@ export type ActualReadDeleteApi = {
     accountId: string,
     startDate: string,
     endDate: string,
-  ) => Promise<ReadonlyArray<{
-    id: string;
-    imported_id?: string;
-    payee?: string | null;
-    amount?: number;
-    date?: string;
-  }>>;
+  ) => Promise<
+    ReadonlyArray<{
+      id: string;
+      imported_id?: string;
+      payee?: string | null;
+      amount?: number;
+      date?: string;
+    }>
+  >;
   deleteTransaction: (id: string) => Promise<unknown>;
-  updateTransaction: (id: string, fields: Record<string, unknown>) => Promise<unknown>;
+  updateTransaction: (
+    id: string,
+    fields: Record<string, unknown>,
+  ) => Promise<unknown>;
 };
 
 export const LOOKUP_WINDOW_DAYS = 30;
@@ -77,7 +79,9 @@ export type DeltaRemoved = {
 };
 
 export type BucketTarget = {
-  mapping: Pick<AccountMappingRow, "pending_visible" | "actual_account_id"> | undefined;
+  mapping:
+    | Pick<AccountMappingRow, "pending_visible" | "actual_account_id">
+    | undefined;
 };
 
 export type BucketDeltaArgs = {
@@ -97,8 +101,15 @@ export type BucketDeltaResult<T extends DeltaTransaction = DeltaTransaction> = {
   removalsByActualAccount: Map<string, PendingRemoval[]>;
 };
 
-export function bucketDelta<T extends DeltaTransaction, B extends BucketTarget>(args: {
-  delta: { added: ReadonlyArray<T>; modified: ReadonlyArray<T>; removed: ReadonlyArray<DeltaRemoved> };
+export function bucketDelta<
+  T extends DeltaTransaction,
+  B extends BucketTarget,
+>(args: {
+  delta: {
+    added: ReadonlyArray<T>;
+    modified: ReadonlyArray<T>;
+    removed: ReadonlyArray<DeltaRemoved>;
+  };
   targetByPlaidAcct: Map<string, B>;
   plaidItemId: string;
 }): BucketDeltaResult<T> {
@@ -106,10 +117,12 @@ export function bucketDelta<T extends DeltaTransaction, B extends BucketTarget>(
 
   const pendingIdsBeingPromoted = new Set<string>();
   for (const txn of delta.added) {
-    if (txn.pending_transaction_id) pendingIdsBeingPromoted.add(txn.pending_transaction_id);
+    if (txn.pending_transaction_id)
+      pendingIdsBeingPromoted.add(txn.pending_transaction_id);
   }
   for (const txn of delta.modified) {
-    if (txn.pending_transaction_id) pendingIdsBeingPromoted.add(txn.pending_transaction_id);
+    if (txn.pending_transaction_id)
+      pendingIdsBeingPromoted.add(txn.pending_transaction_id);
   }
 
   const importsByPlaidAccount = new Map<string, T[]>();

@@ -27,6 +27,7 @@ is superseded, the rest carries over.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - The same frontend stack and components as Media Insights for every signed-in
   page, so the two apps share UX and code shape.
 - Show what the app already knows: trends, health, routing, upcoming runs.
@@ -37,6 +38,7 @@ is superseded, the rest carries over.
   no emoji, solid colors, SVG icons from `react-icons`, CRUD as icons, calm rows.
 
 **Non-Goals:**
+
 - No backend rewrite (Media Insights' `node:http` + JSON files would be a step
   down here: no auth, no SQL).
 - No change to sign-in pages' flow; they stay server-rendered.
@@ -47,6 +49,7 @@ is superseded, the rest carries over.
 ## Decisions
 
 ### React SPA for signed-in pages; server keeps Fastify
+
 `web/` holds a Vite + React app built to `dist/web/` with `base: "/static/app/"`.
 Fastify serves it under `/static/app/` (already outside the auth allowlist
 question, since `/static/*` is exempt) and answers every page URL — `/`,
@@ -54,23 +57,26 @@ question, since `/static/*` is exempt) and answers every page URL — `/`,
 `/schedules`, `/schedules/new`, `/schedules/:id/edit`, `/history`, `/settings`,
 `/link/oauth-return` — with the app's `index.html`, behind the existing auth
 gate. So bookmarks, the Plaid OAuth redirect URI, and `?next=` all keep working.
-*Alternative:* finish the Eta restyle (rejected: every interaction needs bespoke
+_Alternative:_ finish the Eta restyle (rejected: every interaction needs bespoke
 JS, and nothing is shared with Media Insights); hash routing like Media Insights
 (rejected: would change URLs, including the registered OAuth redirect).
 
 ### Client routing over the History API
+
 A small router (`web/src/router.ts`, pure path matching + a `useRoute` hook on
 `popstate`) maps paths to pages and intercepts same-origin `<a>` clicks. Page
 switches animate with `motion` (`AnimatePresence`), as in Media Insights.
-*Alternative:* react-router (rejected: a dependency for ~10 static routes).
+_Alternative:_ react-router (rejected: a dependency for ~10 static routes).
 
 ### Sign-in stays server-rendered
+
 `GET/POST /login`, `GET/POST /register`, `POST /logout`, rate limiting, and
 `next` handling are untouched. `login.eta`/`register.eta` and a slimmed
 `layout.eta` (no tabs) use the shared `/static/style.css`; a tiny inline script
 does the theme switch and language picker; the two icons there are inline SVGs.
 
 ### JSON API: view models move out of the page routes
+
 Today's page handlers already assemble view objects. Those move into
 `src/api/*.ts` as functions (`overviewFor(userId, now, tz)`, `connectionsFor`,
 `profilesFor`, `schedulesFor`, `historyFor`, `settingsFor`), registered as
@@ -88,6 +94,7 @@ that are already JSON keep their paths. `GET /api/me` returns the user, role,
 and version; `GET /api/banners` returns health incidents and named banners.
 
 ### Auth gate: `401` for the API
+
 `authPreHandler` keeps its allowlist. For a protected path under `/api/`, an
 unauthenticated request gets `401 { error: "unauthenticated" }` instead of the
 login redirect, so `fetch` callers can react. The app's API client sends the
@@ -96,6 +103,7 @@ browser to `/login?next=<current path>` on `401`. Mutations are JSON-only
 them, and the session cookie stays `SameSite=Lax`.
 
 ### One catalog, imported by the app
+
 `src/i18n/en.ts` / `es.ts` stay the single catalog. The app imports them
 (`import { en } from "../../src/i18n/en"`) and adds Media Insights' provider
 shape (`t`, number/percent/date formatters bound to the locale). Initial locale:
@@ -105,24 +113,28 @@ cookie and re-renders without a reload. Health and named banners arrive as data
 (kind, subject, key) and are translated in the app.
 
 ### Viewer time zone travels as a query parameter
+
 Endpoints that bucket by day (`/api/overview`, `/api/history`, `/api/schedules`)
 take `?tz=<IANA zone>`; the API client adds the browser's zone. The server
 validates it with `safeTimeZone` (falls back to UTC). The `tz` cookie from the
 first part of the change is dropped.
 
 ### Theme
+
 Same as Media Insights: `useTheme` hook with `localStorage["pi-theme"]`
 (guarded), OS preference by default, a pre-paint script in `index.html` (and in
 `layout.eta`) sets `data-theme`, and the stylesheet's OS-dark block covers the
 moment before it runs.
 
 ### Stylesheet and fonts are shared, not bundled
+
 `public/style.css` (Media Insights' tokens and class vocabulary plus this app's
 pieces) and the vendored `public/fonts/` stay where they are, served at
 `/static/`. The app links `/static/style.css` from `index.html` instead of
 importing CSS through Vite, so the sign-in pages and the app use one file.
 
 ### Dev uses Vite's backend integration, not a proxy
+
 In production the shell route serves `dist/web/index.html`. In development
 (`VITE_DEV_SERVER` set, e.g. `http://localhost:5173`), it serves the same shell
 with module scripts pointing at the Vite dev server (`@vite/client` and
@@ -130,6 +142,7 @@ with module scripts pointing at the Vite dev server (`@vite/client` and
 origin and Vite only supplies modules and HMR. No proxy list to keep in sync.
 
 ### Components
+
 Ported from Media Insights with the same props and class names: `PageIntro`,
 `Panel`, `SectionHead`, `Notice`, `HeroNumber` (count-up, reduced-motion aware),
 `BarList` (value + share as text, tooltip). New in the same style: `ColumnChart`
@@ -139,6 +152,7 @@ Ported from Media Insights with the same props and class names: `PageIntro`,
 come from `react-icons/fi`.
 
 ### Plaid Link
+
 `web/src/plaid.ts` loads Plaid's script once and exposes
 `openLink(token, { onSuccess, onExit, receivedRedirectUri? })`. Pages call the
 existing endpoints exactly as the old inline scripts did: link
@@ -148,11 +162,13 @@ return page (re-open with the stored token and `receivedRedirectUri`). After a
 success the page re-fetches its data instead of reloading.
 
 ### Insights stay pure functions over plain rows
+
 Unchanged from the first part: `src/insights/` computes daily series (viewer's
 zone), shares by connection, outcome summaries, freshness, rate-limit usage,
 coverage, and the upcoming week; the API builders call them.
 
 ### Connection-health banners come from the last recorded outcome
+
 Unchanged in substance: `healthIncidents()` over the latest run per profile and
 relink-flagged items, keyed per incident
 (`health:actual:<profileId>:<runId>`, `health:import:…`, `health:relink:<itemId>:<updatedAt>`)
@@ -162,6 +178,7 @@ rendered by the app shell on every page, and re-fetched after a sync. No live
 Plaid or Actual calls.
 
 ### Page-by-page mapping
+
 - **Overview**: hero (30-day imported + 7/60/90 pills | next sync), metric grid
   (connections + relink alert, budgets, accounts routed + meter, success rate,
   other users for admins), imports per day, imports by connection, sync status

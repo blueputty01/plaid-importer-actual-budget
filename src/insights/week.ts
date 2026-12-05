@@ -23,10 +23,18 @@ export function upcomingWeek(
   const last = keys[keys.length - 1]!;
 
   for (const s of schedules) {
-    if (s.enabled !== 1 || !s.days_of_week || !s.time_of_day || !s.timezone) continue;
+    if (s.enabled !== 1 || !s.days_of_week || !s.time_of_day || !s.timezone)
+      continue;
     const days = JSON.parse(s.days_of_week) as number[];
     if (!days.length) continue;
-    const step = (from: number) => nextOccurrence(days, s.time_of_day!, s.repeat_weeks ?? 1, s.timezone!, from);
+    const step = (from: number) =>
+      nextOccurrence(
+        days,
+        s.time_of_day!,
+        s.repeat_weeks ?? 1,
+        s.timezone!,
+        from,
+      );
     // A missed run fires on the next tick, so it belongs to today.
     let at = s.next_run_at === null ? step(now) : Math.max(s.next_run_at, now);
     // A week holds at most 7 runs per schedule; the cap guards against a bad rule.
@@ -38,5 +46,8 @@ export function upcomingWeek(
     }
   }
 
-  return keys.map((date) => ({ date, runs: byDay.get(date)!.sort((a, b) => a.at - b.at) }));
+  return keys.map((date) => ({
+    date,
+    runs: byDay.get(date)!.sort((a, b) => a.at - b.at),
+  }));
 }

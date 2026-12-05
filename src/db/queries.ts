@@ -271,23 +271,36 @@ export const plaidAccounts = {
       if (byPersistent) return byPersistent;
     }
     return db()
-      .prepare<[string, string, string | null, string | null, string], PlaidAccountRow>(
+      .prepare<
+        [string, string, string | null, string | null, string],
+        PlaidAccountRow
+      >(
         `SELECT * FROM plaid_accounts
            WHERE item_id = ? AND access_status = 'deselected'
              AND name = ? AND mask IS ? AND type IS ? AND plaid_account_id != ?
            LIMIT 1`,
       )
-      .get(itemId, incoming.name, incoming.mask, incoming.type, incoming.plaidAccountId);
+      .get(
+        itemId,
+        incoming.name,
+        incoming.mask,
+        incoming.type,
+        incoming.plaidAccountId,
+      );
   },
 
   /** Move profile + actual account mappings from one plaid_account_id to another. */
   reassignMappings(fromPlaidAccountId: string, toPlaidAccountId: string): void {
     const conn = db();
     conn
-      .prepare("UPDATE account_mappings SET plaid_account_id = ?, updated_at = ? WHERE plaid_account_id = ?")
+      .prepare(
+        "UPDATE account_mappings SET plaid_account_id = ?, updated_at = ? WHERE plaid_account_id = ?",
+      )
       .run(toPlaidAccountId, now(), fromPlaidAccountId);
     conn
-      .prepare("UPDATE profile_account_mappings SET plaid_account_id = ?, updated_at = ? WHERE plaid_account_id = ?")
+      .prepare(
+        "UPDATE profile_account_mappings SET plaid_account_id = ?, updated_at = ? WHERE plaid_account_id = ?",
+      )
       .run(toPlaidAccountId, now(), fromPlaidAccountId);
   },
 
@@ -301,7 +314,9 @@ export const plaidAccounts = {
 
   listAll(): PlaidAccountRow[] {
     return db()
-      .prepare<[], PlaidAccountRow>("SELECT * FROM plaid_accounts ORDER BY name")
+      .prepare<[], PlaidAccountRow>(
+        "SELECT * FROM plaid_accounts ORDER BY name",
+      )
       .all();
   },
 
@@ -329,13 +344,20 @@ export const plaidAccounts = {
 
   deselectMissing(itemId: string, activeIds: string[]): void {
     const existing = db()
-      .prepare<[string], PlaidAccountRow>("SELECT * FROM plaid_accounts WHERE item_id = ?")
+      .prepare<[string], PlaidAccountRow>(
+        "SELECT * FROM plaid_accounts WHERE item_id = ?",
+      )
       .all(itemId);
     const activeSet = new Set(activeIds);
     for (const acct of existing) {
-      if (!activeSet.has(acct.plaid_account_id) && acct.access_status === "active") {
+      if (
+        !activeSet.has(acct.plaid_account_id) &&
+        acct.access_status === "active"
+      ) {
         db()
-          .prepare("UPDATE plaid_accounts SET access_status = 'deselected', updated_at = ? WHERE plaid_account_id = ?")
+          .prepare(
+            "UPDATE plaid_accounts SET access_status = 'deselected', updated_at = ? WHERE plaid_account_id = ?",
+          )
           .run(now(), acct.plaid_account_id);
       }
     }
@@ -364,7 +386,9 @@ export const plaidAccounts = {
 
   /** Hard-delete an account row; its mappings cascade away (FK ON DELETE CASCADE). */
   deleteByPlaidId(plaidAccountId: string): void {
-    db().prepare("DELETE FROM plaid_accounts WHERE plaid_account_id = ?").run(plaidAccountId);
+    db()
+      .prepare("DELETE FROM plaid_accounts WHERE plaid_account_id = ?")
+      .run(plaidAccountId);
   },
 };
 
@@ -541,7 +565,11 @@ export const syncRuns = {
       .all(limit, offset);
   },
 
-  listRecentByOwner(ownerUserId: number, limit: number, offset: number): SyncRunRow[] {
+  listRecentByOwner(
+    ownerUserId: number,
+    limit: number,
+    offset: number,
+  ): SyncRunRow[] {
     return db()
       .prepare<[number, number, number], SyncRunRow>(
         "SELECT * FROM sync_runs WHERE owner_user_id = ? ORDER BY started_at DESC LIMIT ? OFFSET ?",
@@ -579,7 +607,9 @@ export const syncRuns = {
 
   backfillOwner(ownerUserId: number): number {
     const info = db()
-      .prepare("UPDATE sync_runs SET owner_user_id = ? WHERE owner_user_id IS NULL")
+      .prepare(
+        "UPDATE sync_runs SET owner_user_id = ? WHERE owner_user_id IS NULL",
+      )
       .run(ownerUserId);
     return info.changes;
   },
@@ -604,7 +634,10 @@ export const syncRuns = {
     sinceTs: number,
   ): Pick<SyncRunRow, "started_at" | "status" | "total_imported">[] {
     return db()
-      .prepare<[number, number], Pick<SyncRunRow, "started_at" | "status" | "total_imported">>(
+      .prepare<
+        [number, number],
+        Pick<SyncRunRow, "started_at" | "status" | "total_imported">
+      >(
         `SELECT started_at, status, total_imported
            FROM sync_runs
          WHERE owner_user_id = ? AND started_at >= ?
@@ -650,7 +683,9 @@ export const syncAccountResults = {
   // Per-connection (item) imported sums for a run, summed across the fan-out to
   // every profile. Connections with no recorded result do not appear; callers
   // that need a row per attempted connection should default missing items to 0.
-  importedByItemForRun(syncRunId: number): { item_id: string; imported: number }[] {
+  importedByItemForRun(
+    syncRunId: number,
+  ): { item_id: string; imported: number }[] {
     return db()
       .prepare<[number], { item_id: string; imported: number }>(
         `SELECT pa.item_id AS item_id, SUM(sar.txns_imported) AS imported
@@ -667,9 +702,18 @@ export const syncAccountResults = {
   // receiving transactions. Run ids only grow, so the max is the latest.
   latestForProfilesByOwner(
     ownerUserId: number,
-  ): Pick<SyncAccountResultRow, "profile_id" | "sync_run_id" | "status" | "reason">[] {
+  ): Pick<
+    SyncAccountResultRow,
+    "profile_id" | "sync_run_id" | "status" | "reason"
+  >[] {
     return db()
-      .prepare<[number], Pick<SyncAccountResultRow, "profile_id" | "sync_run_id" | "status" | "reason">>(
+      .prepare<
+        [number],
+        Pick<
+          SyncAccountResultRow,
+          "profile_id" | "sync_run_id" | "status" | "reason"
+        >
+      >(
         `WITH latest AS (
            SELECT sar.profile_id AS profile_id, MAX(sar.sync_run_id) AS run_id
              FROM sync_account_results sar
@@ -686,7 +730,10 @@ export const syncAccountResults = {
   },
 
   // Per-connection imported sums over an owner's runs since `sinceTs`.
-  importedByItemSince(ownerUserId: number, sinceTs: number): { item_id: string; imported: number }[] {
+  importedByItemSince(
+    ownerUserId: number,
+    sinceTs: number,
+  ): { item_id: string; imported: number }[] {
     return db()
       .prepare<[number, number], { item_id: string; imported: number }>(
         `SELECT pa.item_id AS item_id, SUM(sar.txns_imported) AS imported
@@ -700,9 +747,15 @@ export const syncAccountResults = {
   },
 
   // Per-account imported sums over an owner's runs since `sinceTs`.
-  importedByAccountSince(ownerUserId: number, sinceTs: number): { plaid_account_id: string; imported: number }[] {
+  importedByAccountSince(
+    ownerUserId: number,
+    sinceTs: number,
+  ): { plaid_account_id: string; imported: number }[] {
     return db()
-      .prepare<[number, number], { plaid_account_id: string; imported: number }>(
+      .prepare<
+        [number, number],
+        { plaid_account_id: string; imported: number }
+      >(
         `SELECT sar.plaid_account_id AS plaid_account_id, SUM(sar.txns_imported) AS imported
            FROM sync_account_results sar
            JOIN sync_runs sr ON sr.id = sar.sync_run_id
@@ -852,7 +905,12 @@ export const profiles = {
     },
   ): void {
     // Build a dynamic SET so blank secret fields keep the existing values.
-    const sets = ["name = ?", "server_url = ?", "budget_id = ?", "updated_at = ?"];
+    const sets = [
+      "name = ?",
+      "server_url = ?",
+      "budget_id = ?",
+      "updated_at = ?",
+    ];
     const args: unknown[] = [row.name, row.serverUrl, row.budgetId, now()];
     if (row.serverPasswordEnc !== undefined) {
       sets.push("server_password_enc = ?");
@@ -863,11 +921,15 @@ export const profiles = {
       args.push(row.encryptionPasswordEnc);
     }
     args.push(id);
-    db().prepare(`UPDATE profiles SET ${sets.join(", ")} WHERE id = ?`).run(...args);
+    db()
+      .prepare(`UPDATE profiles SET ${sets.join(", ")} WHERE id = ?`)
+      .run(...args);
   },
 
   get(id: number): ProfileRow | undefined {
-    return db().prepare<[number], ProfileRow>("SELECT * FROM profiles WHERE id = ?").get(id);
+    return db()
+      .prepare<[number], ProfileRow>("SELECT * FROM profiles WHERE id = ?")
+      .get(id);
   },
 
   getOwned(id: number, ownerUserId: number): ProfileRow | undefined {
@@ -904,7 +966,9 @@ export const profiles = {
   },
 
   count(): number {
-    const row = db().prepare<[], { c: number }>("SELECT COUNT(*) AS c FROM profiles").get();
+    const row = db()
+      .prepare<[], { c: number }>("SELECT COUNT(*) AS c FROM profiles")
+      .get();
     return row?.c ?? 0;
   },
 
@@ -950,10 +1014,21 @@ export const profileAccountMappings = {
            actual_account_name = excluded.actual_account_name,
            updated_at = excluded.updated_at`,
       )
-      .run(row.profileId, row.plaidAccountId, row.actualAccountId, row.actualAccountName, now(), now());
+      .run(
+        row.profileId,
+        row.plaidAccountId,
+        row.actualAccountId,
+        row.actualAccountName,
+        now(),
+        now(),
+      );
   },
 
-  setPendingVisible(profileId: number, plaidAccountId: string, value: boolean): number {
+  setPendingVisible(
+    profileId: number,
+    plaidAccountId: string,
+    value: boolean,
+  ): number {
     const info = db()
       .prepare(
         "UPDATE profile_account_mappings SET pending_visible = ?, updated_at = ? WHERE profile_id = ? AND plaid_account_id = ?",
@@ -970,7 +1045,10 @@ export const profileAccountMappings = {
       .run(profileId, plaidAccountId);
   },
 
-  get(profileId: number, plaidAccountId: string): ProfileAccountMappingRow | undefined {
+  get(
+    profileId: number,
+    plaidAccountId: string,
+  ): ProfileAccountMappingRow | undefined {
     return db()
       .prepare<[number, string], ProfileAccountMappingRow>(
         "SELECT * FROM profile_account_mappings WHERE profile_id = ? AND plaid_account_id = ?",
@@ -995,7 +1073,10 @@ export const profileAccountMappings = {
   },
 
   // Mappings for a profile, restricted to accounts belonging to the given item.
-  listForProfileAndItem(profileId: number, itemId: string): ProfileAccountMappingRow[] {
+  listForProfileAndItem(
+    profileId: number,
+    itemId: string,
+  ): ProfileAccountMappingRow[] {
     return db()
       .prepare<[number, string], ProfileAccountMappingRow>(
         `SELECT pam.* FROM profile_account_mappings pam
@@ -1027,7 +1108,14 @@ export const plaidTxnEvents = {
     const tx = conn.transaction(() => {
       const ts = now();
       for (const e of args.events) {
-        insert.run(args.itemId, e.plaidAccountId, e.eventType, e.plaidTxnId, e.payloadEnc, ts);
+        insert.run(
+          args.itemId,
+          e.plaidAccountId,
+          e.eventType,
+          e.plaidTxnId,
+          e.payloadEnc,
+          ts,
+        );
       }
       conn
         .prepare(
@@ -1071,10 +1159,10 @@ export type ScheduleRow = {
   plaid_item_ids: string; // JSON array of plaid_item id (connection)
   // TODO: remove interval_hours in a future migration once all legacy rows are migrated
   interval_hours: number | null; // null for new-format schedules
-  days_of_week: string | null;   // JSON number[] e.g. "[1,3,5]", null = legacy
-  time_of_day: string | null;    // "HH:MM" 24h
-  repeat_weeks: number | null;   // 1 = weekly, 2 = bi-weekly
-  timezone: string | null;       // IANA timezone string
+  days_of_week: string | null; // JSON number[] e.g. "[1,3,5]", null = legacy
+  time_of_day: string | null; // "HH:MM" 24h
+  repeat_weeks: number | null; // 1 = weekly, 2 = bi-weekly
+  timezone: string | null; // IANA timezone string
   enabled: number;
   last_run_at: number | null;
   next_run_at: number | null;
@@ -1161,7 +1249,9 @@ export const schedules = {
 
   markRan(id: number, lastRunAt: number, nextRunAt: number): void {
     db()
-      .prepare("UPDATE schedules SET last_run_at = ?, next_run_at = ?, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE schedules SET last_run_at = ?, next_run_at = ?, updated_at = ? WHERE id = ?",
+      )
       .run(lastRunAt, nextRunAt, now(), id);
   },
 
@@ -1239,7 +1329,11 @@ export const profileItemDelivery = {
       .run(profileId, itemId, startAt);
   },
 
-  setWatermark(profileId: number, itemId: string, lastDeliveredEventId: number): void {
+  setWatermark(
+    profileId: number,
+    itemId: string,
+    lastDeliveredEventId: number,
+  ): void {
     db()
       .prepare(
         `INSERT INTO profile_item_delivery (profile_id, item_id, last_delivered_event_id)
@@ -1251,7 +1345,9 @@ export const profileItemDelivery = {
 
   deleteForProfileItem(profileId: number, itemId: string): void {
     db()
-      .prepare("DELETE FROM profile_item_delivery WHERE profile_id = ? AND item_id = ?")
+      .prepare(
+        "DELETE FROM profile_item_delivery WHERE profile_id = ? AND item_id = ?",
+      )
       .run(profileId, itemId);
   },
 

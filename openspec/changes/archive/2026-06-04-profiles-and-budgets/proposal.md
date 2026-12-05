@@ -9,16 +9,18 @@ Today the app targets exactly one Actual budget, configured by the `ACTUAL_SERVE
 - **Per-profile hostname guardrails (SSRF).** A profile's `server_url` SHALL require `https` and SHALL be rejected if it resolves to a private/link-local/loopback address.
 - **Sync engine split into PULL and DRAIN phases.** PULL: exactly one `/transactions/sync` call per item per run (cost stays at M = number of items), persisting the delta to a durable local **journal** and advancing the item cursor in the same DB transaction. DRAIN: each profile connected to that item independently applies its slice of the journal (events past its watermark, filtered to its mapped accounts) into its own budget, reusing the existing pending/promotion/removal lifecycle.
 - **New `transaction-journal` capability.** `plaid_txn_events` (append-only delta log, `payload_enc` encrypted with `TOKEN_ENCRYPTION_KEY`) and `profile_item_delivery` (per-(profile,item) watermark). A late-joining profile starts at the journal head (future transactions only). The journal auto-prunes events once every active connected profile has delivered them.
-- **Per-profile Actual cache dirs**, wiped after each drain. The cache holds a *plaintext* decrypted budget while a drain runs (verified: local `db.sqlite` is plaintext even for E2E budgets), so the plaintext window is minimized and documented as a known exposure.
+- **Per-profile Actual cache dirs**, wiped after each drain. The cache holds a _plaintext_ decrypted budget while a drain runs (verified: local `db.sqlite` is plaintext even for E2E budgets), so the plaintext window is minimized and documented as a known exposure.
 - **Migration / auto-seed.** Additive SQL plus a boot-time seed that creates a "Default" profile from the `ACTUAL_*` env vars, claims existing items, and folds every `account_mappings` row into `profile_account_mappings` under Default. Existing item cursors are preserved, so syncing continues seamlessly with no re-link. The old `account_mappings` table is retained for one release for rollback.
 
 ## Capabilities
 
 ### New Capabilities
+
 - `profile-management`: profile CRUD, encrypted per-profile Actual connection settings (host, budget id, server password, E2E password), hostname guardrails, and attaching/detaching Plaid accounts (with per-profile target account + pending setting) to profiles.
 - `transaction-journal`: the durable pull-once delta log, per-profile delivery watermarks, late-join semantics, and auto-pruning.
 
 ### Modified Capabilities
+
 - `account-mapping`: mappings move from one-per-Plaid-account to one-per-(profile, Plaid account); the `pending_visible` toggle becomes per-profile.
 - `transaction-sync`: cursor advances once per item into the journal; transactions are pushed per profile during a separate drain phase; the Actual lifecycle runs once per profile (not once per run) against per-profile connection settings.
 

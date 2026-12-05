@@ -101,7 +101,11 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post<{
-    Body: { username?: string; password?: string; registration_secret?: string };
+    Body: {
+      username?: string;
+      password?: string;
+      registration_secret?: string;
+    };
   }>(
     "/register",
     {
@@ -124,7 +128,8 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
         password,
         submittedSecret,
         expectedSecret: settings.get(REGISTRATION_SECRET_KEY),
-        usernameTaken: username.length > 0 && Boolean(users.getByUsername(username)),
+        usernameTaken:
+          username.length > 0 && Boolean(users.getByUsername(username)),
       });
 
       if (!decision.ok) {

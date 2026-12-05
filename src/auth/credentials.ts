@@ -10,7 +10,10 @@ const BCRYPT_ROUNDS = 12;
 let dummyHash: string | undefined;
 
 export async function initCredentials(): Promise<void> {
-  dummyHash = await bcrypt.hash(`dummy:${Date.now()}:${Math.random()}`, BCRYPT_ROUNDS);
+  dummyHash = await bcrypt.hash(
+    `dummy:${Date.now()}:${Math.random()}`,
+    BCRYPT_ROUNDS,
+  );
 }
 
 export async function hashPassword(password: string): Promise<string> {

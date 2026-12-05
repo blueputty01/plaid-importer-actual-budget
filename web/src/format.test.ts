@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { formatDay, formatNumber, formatPercent, formatRelative, formatWeekday } from "./format";
+import {
+  formatDay,
+  formatNumber,
+  formatPercent,
+  formatRelative,
+  formatWeekday,
+} from "./format";
 
 test("numbers and percents follow the locale", () => {
   assert.equal(formatNumber(12345, "en"), "12,345");

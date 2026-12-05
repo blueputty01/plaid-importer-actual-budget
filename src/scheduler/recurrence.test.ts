@@ -8,7 +8,10 @@ function localEpoch(dateStr: string, timeStr: string, tz: string): number {
   const [h, m] = timeStr.split(":").map(Number);
   const guess = Date.UTC(y, mo - 1, d, h, m);
   const fmt = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false,
+    timeZone: tz,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
   const getHM = (ms: number) => {
     const parts = fmt.formatToParts(new Date(ms));
@@ -17,7 +20,7 @@ function localEpoch(dateStr: string, timeStr: string, tz: string): number {
     return h2 * 60 + m2;
   };
   const first = guess + (h * 60 + m - getHM(guess)) * 60_000;
-  const diff = (h * 60 + m) - getHM(first);
+  const diff = h * 60 + m - getHM(first);
   return diff === 0 ? first : first + diff * 60_000;
 }
 
@@ -25,30 +28,45 @@ function localEpoch(dateStr: string, timeStr: string, tz: string): number {
 function fmtLocal(ms: number, tz: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: tz,
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
     hour12: false,
-  }).format(new Date(ms)).replace(", ", " ");
+  })
+    .format(new Date(ms))
+    .replace(", ", " ");
 }
 
 const UTC = "UTC";
 const NY = "America/New_York"; // UTC-5 / UTC-4 DST
 
 // 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat
-const MON = 1, WED = 3, FRI = 5;
+const MON = 1,
+  WED = 3,
+  FRI = 5;
 
 test("weekly: fires on next matching day same week", () => {
   // Monday 2024-06-10 09:00 UTC
   const anchor = localEpoch("2024-06-10", "09:00", UTC);
   const result = nextOccurrence([MON, WED, FRI], "09:00", 1, UTC, anchor);
-  assert.equal(fmtLocal(result, UTC), "2024-06-12 09:00", "should fire Wednesday");
+  assert.equal(
+    fmtLocal(result, UTC),
+    "2024-06-12 09:00",
+    "should fire Wednesday",
+  );
 });
 
 test("weekly: wraps to next week when no more days this week", () => {
   // Friday 2024-06-14 09:00 UTC
   const anchor = localEpoch("2024-06-14", "09:00", UTC);
   const result = nextOccurrence([MON, WED, FRI], "09:00", 1, UTC, anchor);
-  assert.equal(fmtLocal(result, UTC), "2024-06-17 09:00", "should fire next Monday");
+  assert.equal(
+    fmtLocal(result, UTC),
+    "2024-06-17 09:00",
+    "should fire next Monday",
+  );
 });
 
 test("weekly: single day fires exactly 7 days later", () => {
@@ -69,7 +87,11 @@ test("bi-weekly: skips off-week after exhausting current week", () => {
   const anchor = localEpoch("2024-06-14", "09:00", UTC);
   const result = nextOccurrence([MON, WED, FRI], "09:00", 2, UTC, anchor);
   // Week of 2024-06-10 is "on". Next on-week is 2024-06-24.
-  assert.equal(fmtLocal(result, UTC), "2024-06-24 09:00", "Mon two weeks later");
+  assert.equal(
+    fmtLocal(result, UTC),
+    "2024-06-24 09:00",
+    "Mon two weeks later",
+  );
 });
 
 test("bi-weekly: second run also skips off-weeks", () => {
@@ -89,7 +111,11 @@ test("timezone: fires at local wall-clock time regardless of UTC offset", () => 
   // Anchor: 09:00 NY time on Mon 2024-06-10 = 13:00 UTC
   const anchor = localEpoch("2024-06-10", "09:00", NY);
   const result = nextOccurrence([WED], "09:00", 1, NY, anchor);
-  assert.equal(fmtLocal(result, NY), "2024-06-12 09:00", "09:00 NY on Wednesday");
+  assert.equal(
+    fmtLocal(result, NY),
+    "2024-06-12 09:00",
+    "09:00 NY on Wednesday",
+  );
 });
 
 test("DST spring-forward: wall clock time preserved (America/New_York)", () => {
@@ -98,7 +124,11 @@ test("DST spring-forward: wall clock time preserved (America/New_York)", () => {
   const anchor = localEpoch("2024-03-08", "09:00", NY);
   // Next Wed after DST change is 2024-03-13
   const result = nextOccurrence([WED], "09:00", 1, NY, anchor);
-  assert.equal(fmtLocal(result, NY), "2024-03-13 09:00", "wall clock time preserved across DST");
+  assert.equal(
+    fmtLocal(result, NY),
+    "2024-03-13 09:00",
+    "wall clock time preserved across DST",
+  );
 });
 
 test("throws for empty daysOfWeek", () => {

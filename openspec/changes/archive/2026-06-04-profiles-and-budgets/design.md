@@ -5,12 +5,14 @@ The single-budget assumption is wired into three places: the `ACTUAL_*` env vars
 ## Goals / Non-Goals
 
 **Goals:**
+
 - One Plaid account can sync into multiple Actual budgets, each with independent target account + pending setting.
 - Plaid pull cost stays at **M = number of items per run**, regardless of how many profiles consume each item.
 - A budget being unreachable never loses data and never costs an extra Plaid pull.
 - Existing single-budget deployments migrate automatically with no re-link.
 
 **Non-Goals:**
+
 - Scheduling (Change C) and home-page UI reorg/styling (Change D).
 - Backfilling history into a profile attached after the fact (future-only).
 - Concurrency across budgets (the `@actual-app/api` singleton forbids it; drains are sequential).
@@ -19,7 +21,7 @@ The single-budget assumption is wired into three places: the `ACTUAL_*` env vars
 ## Decisions
 
 **One pull per item into a durable journal; fan-out is local (the cursor decision).**
-Plaid's `/transactions/sync` is a consume-once stream keyed by cursor. The cheap-looking "pull once, advance cursor, import to all budgets" is unsafe: if one budget is down after the cursor advances, that budget loses the delta forever. The alternative — a per-(item, profile) Plaid cursor — is safe but multiplies cost by the number of profiles, which the operator explicitly rejected (billing is per-pull). Decision: **PULL** writes the delta to a local append-only journal and advances the item cursor *in the same DB transaction*; **DRAIN** lets each profile apply its slice of the journal independently. Cost stays at M, and a down budget simply retries from the journal next run with no new pull. This is a transactional-outbox pattern.
+Plaid's `/transactions/sync` is a consume-once stream keyed by cursor. The cheap-looking "pull once, advance cursor, import to all budgets" is unsafe: if one budget is down after the cursor advances, that budget loses the delta forever. The alternative — a per-(item, profile) Plaid cursor — is safe but multiplies cost by the number of profiles, which the operator explicitly rejected (billing is per-pull). Decision: **PULL** writes the delta to a local append-only journal and advances the item cursor _in the same DB transaction_; **DRAIN** lets each profile apply its slice of the journal independently. Cost stays at M, and a down budget simply retries from the journal next run with no new pull. This is a transactional-outbox pattern.
 
 **Per-profile delivery watermark over the journal, not over Plaid.**
 `profile_item_delivery(profile_id, item_id, last_delivered_event_id)` tracks how far each profile has consumed the journal. A profile drains `events WHERE id > watermark AND account ∈ its mappings`, applies the existing `bucketDelta`/`processPromotions`/`processRemovals` lifecycle, then advances its watermark only on success. Ordered replay by monotonic `id` keeps a long-down budget correct (Actual is idempotent on `imported_id`).
@@ -34,7 +36,7 @@ Delete `plaid_txn_events WHERE id <= MIN(last_delivered_event_id)` across **acti
 `profiles`: `name`, `server_url`, `budget_id`, `server_password_enc`, `encryption_password_enc` (nullable). Both secrets are encrypted with the existing `TOKEN_ENCRYPTION_KEY` / `tokens.ts` AES-GCM helper — same trust domain as the Plaid access tokens already stored encrypted. `server_password` feeds `actual.init`; `encryption_password` (when set) feeds `actual.downloadBudget({ password })` — exactly the two-secret split the current code already uses, now per profile.
 
 **Journal payloads are encrypted with `TOKEN_ENCRYPTION_KEY` (item 8).**
-Introducing the journal means real transaction data now lives at rest in the importer's DB (today it does not). `plaid_txn_events.payload_enc` stores the encrypted Plaid transaction JSON. This is a *separate* layer from Actual E2E: even when the target budget is E2E-encrypted, the journal is protected by the importer's own key. Reusing `TOKEN_ENCRYPTION_KEY` (vs a new dedicated key) is the same blast radius as the access tokens already in that DB.
+Introducing the journal means real transaction data now lives at rest in the importer's DB (today it does not). `plaid_txn_events.payload_enc` stores the encrypted Plaid transaction JSON. This is a _separate_ layer from Actual E2E: even when the target budget is E2E-encrypted, the journal is protected by the importer's own key. Reusing `TOKEN_ENCRYPTION_KEY` (vs a new dedicated key) is the same blast radius as the access tokens already in that DB.
 
 **`withActual` becomes per-profile; drains run sequentially.**
 `withActual(profileConn, fn)` inits with the profile's server settings, downloads its budget into `data/actual-cache/<profileId>/`, runs `fn`, syncs, shuts down, and wipes the cache dir. The module-global `inFlight` mutex stays — `@actual-app/api` is a process singleton, so the DRAIN phase is a sequential loop over profiles regardless.

@@ -23,7 +23,8 @@ export function effectiveInitialHistoryDays(): number {
 export function parseInitialHistoryDays(raw: string | undefined): number {
   const days = Number(raw);
   if (!Number.isInteger(days)) return DEFAULT_HISTORY_DAYS;
-  if (days < MIN_HISTORY_DAYS || days > MAX_HISTORY_DAYS) return DEFAULT_HISTORY_DAYS;
+  if (days < MIN_HISTORY_DAYS || days > MAX_HISTORY_DAYS)
+    return DEFAULT_HISTORY_DAYS;
   return days;
 }
 

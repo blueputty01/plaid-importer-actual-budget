@@ -26,7 +26,9 @@ export function ProfileForm({ id }: { id: string | null }) {
   const [encryptionPassword, setEncryptionPassword] = useState("");
   const [budgets, setBudgets] = useState<Budget[] | null>(null);
   const [manual, setManual] = useState(false);
-  const [budgetStatus, setBudgetStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [budgetStatus, setBudgetStatus] = useState<
+    "idle" | "loading" | "error"
+  >("idle");
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -38,7 +40,12 @@ export function ProfileForm({ id }: { id: string | null }) {
     setServerUrl(p?.serverUrl ?? form.data.defaults.serverUrl);
     setBudgetId(p?.budgetId ?? "");
     // A new profile on the configured server can list budgets right away.
-    if (!p && form.data.defaults.serverUrl && form.data.defaults.hasServerPassword) void loadBudgets(form.data.defaults.serverUrl, "");
+    if (
+      !p &&
+      form.data.defaults.serverUrl &&
+      form.data.defaults.hasServerPassword
+    )
+      void loadBudgets(form.data.defaults.serverUrl, "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.data]);
 
@@ -57,7 +64,13 @@ export function ProfileForm({ id }: { id: string | null }) {
     e.preventDefault();
     setSaving(true);
     setProblem(null);
-    const body = { name, serverUrl, budgetId, serverPassword, encryptionPassword };
+    const body = {
+      name,
+      serverUrl,
+      budgetId,
+      serverPassword,
+      encryptionPassword,
+    };
     try {
       if (editing) await api.updateProfile(editing.id, body);
       else await api.createProfile(body);
@@ -69,7 +82,8 @@ export function ProfileForm({ id }: { id: string | null }) {
   }
 
   const title = id === null ? t("profile.newTitle") : t("profile.editTitle");
-  if (form.error) return <Notice tone="error">{errorText(t, form.error)}</Notice>;
+  if (form.error)
+    return <Notice tone="error">{errorText(t, form.error)}</Notice>;
   if (!form.data) return null;
 
   // The stored budget stays selectable before the list loads (and if it's missing from it).
@@ -78,13 +92,22 @@ export function ProfileForm({ id }: { id: string | null }) {
 
   return (
     <>
-      <PageIntro eyebrow={t("profiles.eyebrow")} title={title} description={t("profiles.formLede")} />
+      <PageIntro
+        eyebrow={t("profiles.eyebrow")}
+        title={title}
+        description={t("profiles.formLede")}
+      />
       <section className="panel form-panel">
         {problem && <Notice tone="error">{problem}</Notice>}
         <form onSubmit={submit}>
           <label>
             {t("profile.name")}
-            <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+            />
           </label>
 
           <fieldset>
@@ -92,7 +115,14 @@ export function ProfileForm({ id }: { id: string | null }) {
             <div className="field-row">
               <label>
                 {t("profile.serverUrl")}
-                <input type="url" value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} placeholder="https://budget.example.com" required spellCheck={false} />
+                <input
+                  type="url"
+                  value={serverUrl}
+                  onChange={(e) => setServerUrl(e.target.value)}
+                  placeholder="https://budget.example.com"
+                  required
+                  spellCheck={false}
+                />
               </label>
               <label>
                 {t("profile.serverPassword")}
@@ -100,14 +130,23 @@ export function ProfileForm({ id }: { id: string | null }) {
                   type="password"
                   value={serverPassword}
                   onChange={(e) => setServerPassword(e.target.value)}
-                  onBlur={() => !editing && serverUrl && serverPassword && void loadBudgets()}
+                  onBlur={() =>
+                    !editing &&
+                    serverUrl &&
+                    serverPassword &&
+                    void loadBudgets()
+                  }
                   autoComplete="off"
                   required={!editing && !form.data.defaults.hasServerPassword}
                 />
                 {editing ? (
                   <span className="field-hint">{t("profile.keepBlank")}</span>
                 ) : (
-                  form.data.defaults.hasServerPassword && <span className="field-hint">{t("profile.serverPwDefault")}</span>
+                  form.data.defaults.hasServerPassword && (
+                    <span className="field-hint">
+                      {t("profile.serverPwDefault")}
+                    </span>
+                  )
                 )}
               </label>
             </div>
@@ -116,11 +155,25 @@ export function ProfileForm({ id }: { id: string | null }) {
           <label>
             {t("profile.budgetId")}
             {manual ? (
-              <input value={budgetId} onChange={(e) => setBudgetId(e.target.value)} required spellCheck={false} className="mono" />
+              <input
+                value={budgetId}
+                onChange={(e) => setBudgetId(e.target.value)}
+                required
+                spellCheck={false}
+                className="mono"
+              />
             ) : (
               <span className="input-row">
-                <select value={budgetId} onChange={(e) => setBudgetId(e.target.value)} required>
-                  <option value="">{budgets ? t("profile.chooseBudget") : t("profile.loadBudgetsFirst")}</option>
+                <select
+                  value={budgetId}
+                  onChange={(e) => setBudgetId(e.target.value)}
+                  required
+                >
+                  <option value="">
+                    {budgets
+                      ? t("profile.chooseBudget")
+                      : t("profile.loadBudgetsFirst")}
+                  </option>
                   {showCurrent && <option value={budgetId}>{budgetId}</option>}
                   {options.map((b) => (
                     <option key={b.syncId} value={b.syncId}>
@@ -128,7 +181,12 @@ export function ProfileForm({ id }: { id: string | null }) {
                     </option>
                   ))}
                 </select>
-                <button type="button" className="secondary" onClick={() => void loadBudgets()} disabled={!serverUrl || budgetStatus === "loading"}>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => void loadBudgets()}
+                  disabled={!serverUrl || budgetStatus === "loading"}
+                >
                   <FiDownload aria-hidden="true" />
                   {t("profile.loadBudgets")}
                 </button>
@@ -137,16 +195,29 @@ export function ProfileForm({ id }: { id: string | null }) {
             <span className="field-hint">
               {budgetStatus === "loading" && t("profile.budgetsLoading")}
               {budgetStatus === "error" && t("profile.budgetsError")}{" "}
-              <button type="button" className="text-button" onClick={() => setManual(!manual)}>
-                {manual ? t("profiles.pickFromList") : t("profile.enterManually")}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setManual(!manual)}
+              >
+                {manual
+                  ? t("profiles.pickFromList")
+                  : t("profile.enterManually")}
               </button>
             </span>
           </label>
 
           <label>
             {t("profile.encPassword")}
-            <input type="password" value={encryptionPassword} onChange={(e) => setEncryptionPassword(e.target.value)} autoComplete="off" />
-            <span className="field-hint">{editing ? t("profile.encHelpEdit") : t("profile.encHelp")}</span>
+            <input
+              type="password"
+              value={encryptionPassword}
+              onChange={(e) => setEncryptionPassword(e.target.value)}
+              autoComplete="off"
+            />
+            <span className="field-hint">
+              {editing ? t("profile.encHelpEdit") : t("profile.encHelp")}
+            </span>
           </label>
 
           <div className="form-actions">

@@ -5,13 +5,25 @@ import { matchPage, pageUrl } from "./pages.js";
 
 test("matchPage: fixed pages, with or without a query string", () => {
   assert.deepEqual(matchPage("/"), { page: "overview", params: {} });
-  assert.deepEqual(matchPage("/history?offset=25"), { page: "history", params: {} });
-  assert.deepEqual(matchPage("/link/oauth-return?oauth_state_id=abc"), { page: "oauthReturn", params: {} });
+  assert.deepEqual(matchPage("/history?offset=25"), {
+    page: "history",
+    params: {},
+  });
+  assert.deepEqual(matchPage("/link/oauth-return?oauth_state_id=abc"), {
+    page: "oauthReturn",
+    params: {},
+  });
 });
 
 test("matchPage: parameters, and fixed segments win over them", () => {
-  assert.deepEqual(matchPage("/profiles/12/edit"), { page: "profileEdit", params: { id: "12" } });
-  assert.deepEqual(matchPage("/schedules/new"), { page: "scheduleNew", params: {} });
+  assert.deepEqual(matchPage("/profiles/12/edit"), {
+    page: "profileEdit",
+    params: { id: "12" },
+  });
+  assert.deepEqual(matchPage("/schedules/new"), {
+    page: "scheduleNew",
+    params: {},
+  });
 });
 
 test("matchPage: anything else is not a page", () => {

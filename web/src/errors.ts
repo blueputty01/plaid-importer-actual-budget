@@ -21,7 +21,11 @@ const CODES: Record<string, string> = {
   forbidden: "errors.forbidden",
 };
 
-export function errorText(t: I18n["t"], code: string, vars: Record<string, string | number> = {}): string {
+export function errorText(
+  t: I18n["t"],
+  code: string,
+  vars: Record<string, string | number> = {},
+): string {
   const key = CODES[code] ?? code;
   const text = t(key, vars);
   return text === key ? t("errors.generic", { code }) : text;

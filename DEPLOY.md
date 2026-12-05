@@ -63,27 +63,27 @@ docker run -d --name plaid-importer \
 
 **Docker → Add Container**:
 
-| Field                         | Value                                                                       |
-|-------------------------------|-----------------------------------------------------------------------------|
-| Name                          | `plaid-importer`                                                            |
-| Repository                    | `rickyv33/plaid-importer:latest`                                            |
-| Network Type                  | `bridge` (or `br0` with a dedicated IP)                                     |
-| Port                          | host `8080` → container `8080`                                              |
-| Path                          | host `/mnt/user/appdata/plaid-importer` → container `/app/data`             |
-| Env `NODE_ENV`                | `production`                                                                |
-| Env `APP_URL`                 | your public HTTPS URL, e.g. `https://plaid-importer.proxy.com`              |
-| Env `APP_USER`                | initial admin username                                                      |
-| Env `APP_PASSWORD`            | a strong password                                                          |
-| Env `SESSION_SECRET`          | `run command: openssl rand -hex 32`                                                      |
-| Env `TOKEN_ENCRYPTION_KEY`    | `run command: openssl rand -base64 32`                                                   |
-| Env `PLAID_CLIENT_ID`         | from Plaid dashboard                                                        |
-| Env `PLAID_SECRET`            | from Plaid dashboard (production secret)                                    |
-| Env `PLAID_ENV`               | `production`                                                                |
-| Env `PLAID_REDIRECT_URI`      | `${APP_URL}/link/oauth-return`, must match the Plaid dashboard exactly      |
-| Env `ACTUAL_SERVER_URL`       | optional; default Actual server URL the New-profile form pre-fills          |
-| Env `ACTUAL_SERVER_PASSWORD`  | optional; default server password used when the form field is left blank    |
-| Env `LOG_LEVEL`               | `info` (or `debug` while shaking it out)                                    |
-| Restart policy                | `Unless stopped`                                                            |
+| Field                        | Value                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| Name                         | `plaid-importer`                                                         |
+| Repository                   | `rickyv33/plaid-importer:latest`                                         |
+| Network Type                 | `bridge` (or `br0` with a dedicated IP)                                  |
+| Port                         | host `8080` → container `8080`                                           |
+| Path                         | host `/mnt/user/appdata/plaid-importer` → container `/app/data`          |
+| Env `NODE_ENV`               | `production`                                                             |
+| Env `APP_URL`                | your public HTTPS URL, e.g. `https://plaid-importer.proxy.com`           |
+| Env `APP_USER`               | initial admin username                                                   |
+| Env `APP_PASSWORD`           | a strong password                                                        |
+| Env `SESSION_SECRET`         | `run command: openssl rand -hex 32`                                      |
+| Env `TOKEN_ENCRYPTION_KEY`   | `run command: openssl rand -base64 32`                                   |
+| Env `PLAID_CLIENT_ID`        | from Plaid dashboard                                                     |
+| Env `PLAID_SECRET`           | from Plaid dashboard (production secret)                                 |
+| Env `PLAID_ENV`              | `production`                                                             |
+| Env `PLAID_REDIRECT_URI`     | `${APP_URL}/link/oauth-return`, must match the Plaid dashboard exactly   |
+| Env `ACTUAL_SERVER_URL`      | optional; default Actual server URL the New-profile form pre-fills       |
+| Env `ACTUAL_SERVER_PASSWORD` | optional; default server password used when the form field is left blank |
+| Env `LOG_LEVEL`              | `info` (or `debug` while shaking it out)                                 |
+| Restart policy               | `Unless stopped`                                                         |
 
 ## Reverse proxy
 

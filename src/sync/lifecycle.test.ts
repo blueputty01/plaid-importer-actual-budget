@@ -60,9 +60,21 @@ test("shouldImportTxn: returns false when no mapping", () => {
 
 test("buildImportedIdMapFromTxns: skips rows without imported_id, indexes the rest", () => {
   const txns = [
-    { id: "actual-1", imported_id: "P1", payee: "Costco", amount: -12000, date: "2026-05-10" },
+    {
+      id: "actual-1",
+      imported_id: "P1",
+      payee: "Costco",
+      amount: -12000,
+      date: "2026-05-10",
+    },
     { id: "actual-2", payee: "Manual entry", amount: -500, date: "2026-05-11" },
-    { id: "actual-3", imported_id: "P2", payee: null, amount: -3000, date: "2026-05-12" },
+    {
+      id: "actual-3",
+      imported_id: "P2",
+      payee: null,
+      amount: -3000,
+      date: "2026-05-12",
+    },
   ];
   const map = buildImportedIdMapFromTxns(txns);
   assert.equal(map.size, 2);
@@ -82,9 +94,16 @@ test("buildImportedIdMapFromTxns: skips rows without imported_id, indexes the re
 });
 
 test("processRemovals: missing-in-map removal logs warn and does NOT insert orphan", async () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
   const warns: Array<{ obj: object; msg?: string }> = [];
-  const log = { warn: (obj: object, msg?: string) => warns.push({ obj, msg }), info: () => {} };
+  const log = {
+    warn: (obj: object, msg?: string) => warns.push({ obj, msg }),
+    info: () => {},
+  };
 
   const fakeApi = {
     deleteTransaction: async () => {
@@ -117,11 +136,19 @@ test("processRemovals: missing-in-map removal logs warn and does NOT insert orph
 
   assert.equal(warns.length, 1, "expected exactly one warn");
   assert.equal(warns[0]?.msg, "remove: no matching Actual txn");
-  assert.equal(syncOrphanDeletes.countUnacknowledged(), before, "no orphan inserted");
+  assert.equal(
+    syncOrphanDeletes.countUnacknowledged(),
+    before,
+    "no orphan inserted",
+  );
 });
 
 test("processRemovals: failed deleteTransaction inserts a sync_orphan_deletes row", async () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
 
   const fakeApi = {
     deleteTransaction: async () => {
@@ -172,7 +199,11 @@ test("processRemovals: failed deleteTransaction inserts a sync_orphan_deletes ro
 });
 
 test("processRemovals: successful delete inserts no orphan", async () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
 
   let deleted: string | undefined;
   const fakeApi = {
@@ -186,7 +217,10 @@ test("processRemovals: successful delete inserts no orphan", async () => {
   };
 
   const importedIdMap = new Map([
-    ["P-ok", { id: "actual-ok", payee: "Ok", amount: -100, date: "2026-05-16" }],
+    [
+      "P-ok",
+      { id: "actual-ok", payee: "Ok", amount: -100, date: "2026-05-16" },
+    ],
   ]);
 
   const before = syncOrphanDeletes.countUnacknowledged();
@@ -214,7 +248,11 @@ test("processRemovals: successful delete inserts no orphan", async () => {
 });
 
 test("processPromotions: hit case calls updateTransaction with promotion fields (no payee)", async () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
 
   const updates: Array<{ id: string; fields: Record<string, unknown> }> = [];
   const fakeApi = {
@@ -228,7 +266,15 @@ test("processPromotions: hit case calls updateTransaction with promotion fields 
   };
 
   const importedIdMap = new Map([
-    ["pend_abc", { id: "actual-42", payee: "Original Payee", amount: -2000, date: "2026-05-10" }],
+    [
+      "pend_abc",
+      {
+        id: "actual-42",
+        payee: "Original Payee",
+        amount: -2000,
+        date: "2026-05-10",
+      },
+    ],
   ]);
 
   const result = await processPromotions(
@@ -264,12 +310,24 @@ test("processPromotions: hit case calls updateTransaction with promotion fields 
     date: "2026-05-11",
     imported_payee: "Restaurant Posted",
   });
-  assert.equal("payee" in updates[0]!.fields, false, "payee must NOT be passed");
-  assert.equal("payee_name" in updates[0]!.fields, false, "payee_name must NOT be passed");
+  assert.equal(
+    "payee" in updates[0]!.fields,
+    false,
+    "payee must NOT be passed",
+  );
+  assert.equal(
+    "payee_name" in updates[0]!.fields,
+    false,
+    "payee_name must NOT be passed",
+  );
 });
 
 test("processPromotions: miss case returns promotion in fellThrough, no updateTransaction call", async () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
 
   let updateCalls = 0;
   const fakeApi = {
@@ -311,7 +369,11 @@ test("processPromotions: miss case returns promotion in fellThrough, no updateTr
 });
 
 test("processPromotions: thrown updateTransaction is caught and promotion falls through", async () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
 
   const fakeApi = {
     deleteTransaction: async () => {
@@ -323,7 +385,10 @@ test("processPromotions: thrown updateTransaction is caught and promotion falls 
   };
 
   const importedIdMap = new Map([
-    ["pend_err", { id: "actual-err", payee: null, amount: -100, date: "2026-05-13" }],
+    [
+      "pend_err",
+      { id: "actual-err", payee: null, amount: -100, date: "2026-05-13" },
+    ],
   ]);
 
   const promotion = {
@@ -354,7 +419,10 @@ test("processPromotions: thrown updateTransaction is caught and promotion falls 
 
 test("bucketDelta: promotion-paired removed entry is filtered from removals", () => {
   const targetByPlaidAcct = new Map([
-    ["plaid-1", { mapping: { pending_visible: 1, actual_account_id: "actual-1" } }],
+    [
+      "plaid-1",
+      { mapping: { pending_visible: 1, actual_account_id: "actual-1" } },
+    ],
   ]);
 
   const result = bucketDelta({
@@ -378,20 +446,34 @@ test("bucketDelta: promotion-paired removed entry is filtered from removals", ()
     plaidItemId: "item-1",
   });
 
-  assert.equal(result.removalsByActualAccount.size, 0, "removal for pend_X must be dropped");
-  assert.equal(result.importsByPlaidAccount.size, 0, "promotion must NOT be in imports");
+  assert.equal(
+    result.removalsByActualAccount.size,
+    0,
+    "removal for pend_X must be dropped",
+  );
+  assert.equal(
+    result.importsByPlaidAccount.size,
+    0,
+    "promotion must NOT be in imports",
+  );
   assert.equal(result.promotionsByActualAccount.get("actual-1")?.length, 1);
   const promotion = result.promotionsByActualAccount.get("actual-1")![0]!;
   assert.equal(promotion.plaidPostedTransactionId, "post_X");
   assert.equal(promotion.plaidPendingTransactionId, "pend_X");
   assert.equal(promotion.amount, -2450, "Plaid 24.5 → cents inverted -2450");
   assert.equal(promotion.importedPayee, "Restaurant");
-  assert.equal(result.promotionPlaidTxnByPostedId.get("post_X")?.transaction_id, "post_X");
+  assert.equal(
+    result.promotionPlaidTxnByPostedId.get("post_X")?.transaction_id,
+    "post_X",
+  );
 });
 
 test("bucketDelta: orphan added (pending_transaction_id but no paired removed) still bucketed as promotion", () => {
   const targetByPlaidAcct = new Map([
-    ["plaid-1", { mapping: { pending_visible: 1, actual_account_id: "actual-1" } }],
+    [
+      "plaid-1",
+      { mapping: { pending_visible: 1, actual_account_id: "actual-1" } },
+    ],
   ]);
 
   const result = bucketDelta({
@@ -430,7 +512,10 @@ test("bucketDelta: pending_visible=false does NOT block promotion when row happe
   // But the posted txn (pending=false) is allowed regardless of pending_visible.
   // So the promotion path activates as long as pending_transaction_id is set.
   const targetByPlaidAcct = new Map([
-    ["plaid-1", { mapping: { pending_visible: 0, actual_account_id: "actual-1" } }],
+    [
+      "plaid-1",
+      { mapping: { pending_visible: 0, actual_account_id: "actual-1" } },
+    ],
   ]);
 
   const result = bucketDelta({
@@ -455,12 +540,19 @@ test("bucketDelta: pending_visible=false does NOT block promotion when row happe
   });
 
   assert.equal(result.promotionsByActualAccount.get("actual-1")?.length, 1);
-  assert.equal(result.removalsByActualAccount.size, 0, "paired removal filtered out");
+  assert.equal(
+    result.removalsByActualAccount.size,
+    0,
+    "paired removal filtered out",
+  );
 });
 
 test("bucketDelta: modified with pending_transaction_id is also treated as a promotion", () => {
   const targetByPlaidAcct = new Map([
-    ["plaid-1", { mapping: { pending_visible: 1, actual_account_id: "actual-1" } }],
+    [
+      "plaid-1",
+      { mapping: { pending_visible: 1, actual_account_id: "actual-1" } },
+    ],
   ]);
 
   const result = bucketDelta({
@@ -491,7 +583,10 @@ test("bucketDelta: modified with pending_transaction_id is also treated as a pro
 
 test("bucketDelta: ordinary removed (no promotion pair) still flows to removalsByActualAccount", () => {
   const targetByPlaidAcct = new Map([
-    ["plaid-1", { mapping: { pending_visible: 1, actual_account_id: "actual-1" } }],
+    [
+      "plaid-1",
+      { mapping: { pending_visible: 1, actual_account_id: "actual-1" } },
+    ],
   ]);
 
   const result = bucketDelta({

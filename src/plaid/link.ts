@@ -30,14 +30,18 @@ export async function createLinkToken(): Promise<{ link_token: string }> {
     // Only meaningful here, at first link — the update-mode token creators
     // below deliberately omit it, since re-auth must not alter history depth.
     transactions: { days_requested: effectiveInitialHistoryDays() },
-    ...(config.redirectUri !== undefined ? { redirect_uri: config.redirectUri } : {}),
+    ...(config.redirectUri !== undefined
+      ? { redirect_uri: config.redirectUri }
+      : {}),
   };
 
   const res = await plaid.linkTokenCreate(req);
   return { link_token: res.data.link_token };
 }
 
-export async function createAccountSelectLinkToken(accessToken: string): Promise<{ link_token: string }> {
+export async function createAccountSelectLinkToken(
+  accessToken: string,
+): Promise<{ link_token: string }> {
   const req: LinkTokenCreateRequest = {
     user: { client_user_id: stableClientUserId() },
     client_name: "plaid-importer",
@@ -45,14 +49,18 @@ export async function createAccountSelectLinkToken(accessToken: string): Promise
     language: config.PLAID_LANGUAGE,
     access_token: accessToken,
     update: { account_selection_enabled: true },
-    ...(config.redirectUri !== undefined ? { redirect_uri: config.redirectUri } : {}),
+    ...(config.redirectUri !== undefined
+      ? { redirect_uri: config.redirectUri }
+      : {}),
   };
 
   const res = await plaid.linkTokenCreate(req);
   return { link_token: res.data.link_token };
 }
 
-export async function createUpdateLinkToken(accessToken: string): Promise<{ link_token: string }> {
+export async function createUpdateLinkToken(
+  accessToken: string,
+): Promise<{ link_token: string }> {
   // Update mode: omit `products`, include `access_token`. Plaid Link will only
   // surface the re-authentication flow for this item — no institution picker.
   const req: LinkTokenCreateRequest = {
@@ -61,14 +69,18 @@ export async function createUpdateLinkToken(accessToken: string): Promise<{ link
     country_codes: config.countryCodes.map((c) => c as CountryCode),
     language: config.PLAID_LANGUAGE,
     access_token: accessToken,
-    ...(config.redirectUri !== undefined ? { redirect_uri: config.redirectUri } : {}),
+    ...(config.redirectUri !== undefined
+      ? { redirect_uri: config.redirectUri }
+      : {}),
   };
 
   const res = await plaid.linkTokenCreate(req);
   return { link_token: res.data.link_token };
 }
 
-export async function exchangePublicToken(publicToken: string): Promise<ExchangeResult> {
+export async function exchangePublicToken(
+  publicToken: string,
+): Promise<ExchangeResult> {
   const exchange = await plaid.itemPublicTokenExchange({
     public_token: publicToken,
   });
@@ -104,7 +116,9 @@ export async function exchangePublicToken(publicToken: string): Promise<Exchange
   };
 }
 
-export async function fetchAccounts(accessToken: string): Promise<AccountBase[]> {
+export async function fetchAccounts(
+  accessToken: string,
+): Promise<AccountBase[]> {
   const res = await plaid.accountsGet({ access_token: accessToken });
   return res.data.accounts;
 }
@@ -116,5 +130,9 @@ export async function removeItem(accessToken: string): Promise<void> {
 function stableClientUserId(): string {
   // Single-user app — derive a stable per-deployment id from the configured user
   // so Plaid sees a consistent identity across Link sessions.
-  return crypto.createHash("sha256").update(config.APP_USER).digest("hex").slice(0, 32);
+  return crypto
+    .createHash("sha256")
+    .update(config.APP_USER)
+    .digest("hex")
+    .slice(0, 32);
 }

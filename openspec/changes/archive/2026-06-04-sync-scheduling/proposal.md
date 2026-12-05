@@ -12,9 +12,11 @@ Syncing is manual today — a user must click "Sync" ([sync route](../../../src/
 ## Capabilities
 
 ### New Capabilities
+
 - `sync-scheduling`: schedule records (profile + accounts + cron/interval + enabled), the in-process runner that triggers due syncs as `scheduled`, and owner-scoped schedule management.
 
 ### Modified Capabilities
+
 - `sync-history`: the history view SHALL render the trigger (`manual` vs `scheduled`) for each run as a visible badge.
 
 ## Impact

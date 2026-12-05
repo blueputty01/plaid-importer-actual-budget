@@ -31,7 +31,10 @@ export function matchPage(path: string): PageMatch | null {
   return null;
 }
 
-function matchSegments(want: string[], parts: string[]): Record<string, string> | null {
+function matchSegments(
+  want: string[],
+  parts: string[],
+): Record<string, string> | null {
   const params: Record<string, string> = {};
   for (let i = 0; i < want.length; i++) {
     const w = want[i]!;
@@ -42,8 +45,13 @@ function matchSegments(want: string[], parts: string[]): Record<string, string> 
 }
 
 /** The URL of a page, with its parameters filled in. */
-export function pageUrl(page: PageId, params: Record<string, string | number> = {}): string {
-  return PAGES[page].replace(/:(\w+)/g, (_m, name: string) => encodeURIComponent(String(params[name] ?? "")));
+export function pageUrl(
+  page: PageId,
+  params: Record<string, string | number> = {},
+): string {
+  return PAGES[page].replace(/:(\w+)/g, (_m, name: string) =>
+    encodeURIComponent(String(params[name] ?? "")),
+  );
 }
 
 function segments(path: string): string[] {

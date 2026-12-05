@@ -13,7 +13,9 @@ const schema = z.object({
   APP_PORT: z.coerce.number().int().positive().default(8080),
   APP_BIND: z.string().default("0.0.0.0"),
   APP_URL: z.string().url(),
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
 
   // Baked into the image at build time from the VERSION file (see Dockerfile's
   // ARG VERSION). Deliberately absent from .env.example — it is a build-time
@@ -100,12 +102,18 @@ function loadConfig(): Config {
 
   return {
     ...env,
-    countryCodes: env.PLAID_COUNTRY_CODES.split(",").map((s) => s.trim()).filter(Boolean),
-    products: env.PLAID_PRODUCTS.split(",").map((s) => s.trim()).filter(Boolean),
+    countryCodes: env.PLAID_COUNTRY_CODES.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    products: env.PLAID_PRODUCTS.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
     redirectUri,
     encryptionKeyBytes: keyBytes,
     blockPrivateActualHosts: env.BLOCK_PRIVATE_ACTUAL_HOSTS === "true",
-    appVersion: resolveVersion(env, () => fs.readFileSync(VERSION_FILE, "utf8")),
+    appVersion: resolveVersion(env, () =>
+      fs.readFileSync(VERSION_FILE, "utf8"),
+    ),
   };
 }
 

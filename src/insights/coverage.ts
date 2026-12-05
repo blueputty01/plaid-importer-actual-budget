@@ -11,5 +11,8 @@ export function coverage(
   mapped: ReadonlySet<string>,
 ): Coverage {
   const syncable = accounts.filter((a) => a.access_status !== "deselected");
-  return { routed: syncable.filter((a) => mapped.has(a.plaid_account_id)).length, total: syncable.length };
+  return {
+    routed: syncable.filter((a) => mapped.has(a.plaid_account_id)).length,
+    total: syncable.length,
+  };
 }

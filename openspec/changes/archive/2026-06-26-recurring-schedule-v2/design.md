@@ -7,12 +7,14 @@ Production data exists with `interval_hours` rows. The new model cannot faithful
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Replace `interval_hours` cadence with days-of-week + time-of-day + repeat-every-N-weeks + timezone for new schedules
 - Support editing any schedule (create and edit share one form partial)
 - Show legacy schedule cards with a warning + Edit/Delete only (no toggle)
 - Ship a reusable per-user dismissable banner system; first banner is the schedule migration notice
 
 **Non-Goals:**
+
 - Sub-day recurrence (every 6 hours, every 15 minutes)
 - Converting existing `interval_hours` rows automatically — users migrate via edit
 - Timezone management beyond storing and using an IANA string the browser provides

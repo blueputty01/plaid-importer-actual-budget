@@ -5,7 +5,11 @@
 const SCRIPT = "https://cdn.plaid.com/link/v2/stable/link-initialize.js";
 export const TOKEN_KEY = "plaidLinkToken";
 
-type PlaidError = { error_message?: string; display_message?: string; error_code?: string } | null;
+type PlaidError = {
+  error_message?: string;
+  display_message?: string;
+  error_code?: string;
+} | null;
 type Handler = { open: () => void; destroy?: () => void };
 type PlaidGlobal = {
   create: (opts: {
@@ -25,7 +29,8 @@ function loadPlaid(): Promise<PlaidGlobal> {
     const s = document.createElement("script");
     s.src = SCRIPT;
     s.async = true;
-    s.onload = () => resolve((window as unknown as { Plaid: PlaidGlobal }).Plaid);
+    s.onload = () =>
+      resolve((window as unknown as { Plaid: PlaidGlobal }).Plaid);
     s.onerror = () => {
       loading = null;
       reject(new Error("plaid_script_failed"));
@@ -38,14 +43,19 @@ function loadPlaid(): Promise<PlaidGlobal> {
 /** The message Plaid gives for an exit, if it was an error. */
 export function plaidExitMessage(err: PlaidError): string | null {
   if (!err) return null;
-  return err.display_message || err.error_message || err.error_code || "unknown";
+  return (
+    err.display_message || err.error_message || err.error_code || "unknown"
+  );
 }
 
 /**
  * Opens Link. Resolves with the public token on success, or null when the
  * viewer closes it; rejects with Plaid's message when Link exits with an error.
  */
-export async function openLink(token: string, opts: { receivedRedirectUri?: string } = {}): Promise<string | null> {
+export async function openLink(
+  token: string,
+  opts: { receivedRedirectUri?: string } = {},
+): Promise<string | null> {
   const plaid = await loadPlaid();
   try {
     sessionStorage.setItem(TOKEN_KEY, token);
@@ -61,7 +71,9 @@ export async function openLink(token: string, opts: { receivedRedirectUri?: stri
     plaid
       .create({
         token,
-        ...(opts.receivedRedirectUri ? { receivedRedirectUri: opts.receivedRedirectUri } : {}),
+        ...(opts.receivedRedirectUri
+          ? { receivedRedirectUri: opts.receivedRedirectUri }
+          : {}),
         onSuccess: (publicToken) => {
           done();
           resolve(publicToken);

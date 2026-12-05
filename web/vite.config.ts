@@ -16,5 +16,10 @@ export default defineConfig({
     // React + motion is ~175 kB gzip: loaded once over the LAN, then cached.
     chunkSizeWarningLimit: 700,
   },
-  server: { port: 5173, strictPort: true, host: true, origin: "http://localhost:5173" },
+  server: {
+    port: 5173,
+    strictPort: true,
+    host: true,
+    origin: "http://localhost:5173",
+  },
 });

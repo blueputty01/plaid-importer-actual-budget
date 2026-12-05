@@ -6,5 +6,8 @@ import type { Me } from "./api";
 
 export type Shell = { me: Me | null; refreshBanners: () => void };
 
-export const ShellContext = createContext<Shell>({ me: null, refreshBanners: () => {} });
+export const ShellContext = createContext<Shell>({
+  me: null,
+  refreshBanners: () => {},
+});
 export const useShell = () => useContext(ShellContext);

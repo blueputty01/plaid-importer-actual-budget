@@ -14,11 +14,13 @@ is `run.totalImported`.
 ## Goals / Non-Goals
 
 **Goals:**
+
 - The run's own row is the expand toggle; no separate summary row.
 - Drill-down offered only when `totalImported > 0`.
 - Same per-account table shown when expanded; keyboard-accessible.
 
 **Non-Goals:**
+
 - No change to recorded data, columns, pagination, or the orphan banner.
 - No change to the per-account table's contents.
 
@@ -28,7 +30,8 @@ is `run.totalImported`.
 nothing — including the new marker-only no-op pulls and runs with only failures —
 renders as a plain, non-expandable row. This is the literal "only when there are
 imported transactions" rule and naturally hides marker noise.
-- *Trade-off:* a failed run (0 imported, failure rows with reasons) is no longer
+
+- _Trade-off:_ a failed run (0 imported, failure rows with reasons) is no longer
   expandable; its `failure` status is still shown in the status column. Accepted
   to keep the rule simple and the list calm; can be revisited if seeing failure
   reasons inline becomes important.
@@ -39,7 +42,8 @@ detail is a following `<tr class="history-detail" hidden>`. A small script toggl
 `hidden` + `aria-expanded` + caret rotation on click and on Enter/Space. This
 avoids wrapping table rows in `<details>` (which doesn't compose with table
 markup) while keeping it accessible.
-- *Alternative considered:* keep `<details>` inside the cell. Rejected — the ask is
+
+- _Alternative considered:_ keep `<details>` inside the cell. Rejected — the ask is
   to toggle from the row itself, not a nested summary.
 
 **3. Reuse the existing per-account table.** The revealed detail is the same
@@ -48,8 +52,8 @@ change.
 
 ## Risks / Trace-offs
 
-- *No-JS users can't expand* — acceptable: the page is already script-enhanced
+- _No-JS users can't expand_ — acceptable: the page is already script-enhanced
   (orphan ack), and the summary row carries the key fields (status, total).
-- *Accessibility* — the toggle exposes `role="button"`, `tabindex`, and
+- _Accessibility_ — the toggle exposes `role="button"`, `tabindex`, and
   `aria-expanded`, and responds to Enter/Space, matching native disclosure
   semantics.

@@ -43,11 +43,11 @@ A new `src/version.ts` exports two pure functions:
 `config.ts` calls `resolveVersion(process.env, …)` once and exposes the result as
 `config.appVersion`.
 
-*Why:* `config.ts` runs `loadConfig()` at module load and can `process.exit(1)`,
+_Why:_ `config.ts` runs `loadConfig()` at module load and can `process.exit(1)`,
 which makes anything embedded in it awkward to unit-test. Keeping resolution as a
 pure function with its file reader injected means the three precedence branches
 and the fallback are directly testable, per the repo's "inject dependencies for
-testability" convention. *Alternative considered:* adding `APP_VERSION` to the
+testability" convention. _Alternative considered:_ adding `APP_VERSION` to the
 zod schema with a `.default()` and doing the file fallback inline — fewer files,
 but the fallback logic would then only be reachable through a module that exits
 the process on bad input.
@@ -84,7 +84,7 @@ Its entire content is the formatted version — a number, or the literal `dev`.
 There is no prose to translate, so it needs no entry in `src/i18n/en.ts` /
 `es.ts` and renders identically in both locales. This is consistent with the
 repo's i18n rule rather than an exception to it: the rule exists to keep
-*user-facing prose* out of templates, and a version number is not prose. If it
+_user-facing prose_ out of templates, and a version number is not prose. If it
 later gains a label ("Version 2.8.0"), that text goes in the catalog at that
 point.
 
@@ -93,11 +93,11 @@ point.
 The version sits in the top bar next to the brand rather than in a page footer.
 A footer was built first and then moved: the top bar keeps the version visible
 without scrolling, and next to the title is where a version reads as an
-attribute *of the app* rather than as page furniture.
+attribute _of the app_ rather than as page furniture.
 
 The brand anchor and the version are wrapped in a `.brand-block` flex container
 so `.topbar`'s `justify-content: space-between` still sees one left-hand child
-and the nav on the right. The version sits *outside* the anchor so it is not
+and the nav on the right. The version sits _outside_ the anchor so it is not
 part of the link text or target, and is baseline-aligned at `0.75rem` so it
 reads as a subscript to the title rather than as another nav entry.
 

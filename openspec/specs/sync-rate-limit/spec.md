@@ -1,21 +1,27 @@
 # sync-rate-limit Specification
 
 ## Purpose
+
 TBD - created by archiving change sync-rate-limit. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Admin configures a per-connection sync ceiling
 
 The system SHALL let an `admin`, on the `/settings` page, configure a per-connection sync ceiling as a maximum number of pulls (`N`) per connection within a rolling window of `X` hours, stored in the `settings` table. Members SHALL be denied access. When either value is unset or not a positive number, the ceiling SHALL be treated as disabled.
 
 #### Scenario: Admin sets the ceiling
+
 - **WHEN** an authenticated `admin` submits a positive max and window on `/settings`
 - **THEN** both values are stored and applied to subsequent sync requests
 
 #### Scenario: Member cannot configure it
+
 - **WHEN** a `member` attempts to view or change the ceiling settings
 - **THEN** the system responds 403 and does not reveal or modify them
 
 #### Scenario: Disabled when unset
+
 - **WHEN** no ceiling values are configured
 - **THEN** sync requests are not throttled by this feature
 
@@ -38,14 +44,17 @@ scheduled).
 - **THEN** that run still counts as one pull toward the connection's ceiling
 
 #### Scenario: Per-connection counting is batching-independent
+
 - **WHEN** a user syncs connection A and connection B in one run, versus two separate runs
 - **THEN** connection A is counted once and connection B is counted once in both cases
 
 #### Scenario: Counting is isolated per connection
+
 - **WHEN** connection A has been pulled `N` times in the window but connection B has not
 - **THEN** connection A is over its ceiling while connection B is still under it
 
 #### Scenario: Older runs roll off
+
 - **WHEN** a connection's earlier pulls are older than `X` hours
 - **THEN** those pulls no longer count toward that connection's ceiling
 
@@ -81,4 +90,3 @@ clear as a fallback) rather than being cleared by a page reload.
 - **WHEN** every connection in the request is at or above its ceiling
 - **THEN** no sync run is created, no Plaid calls are made, and the response lists
   all connections as skipped
-

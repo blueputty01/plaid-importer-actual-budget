@@ -18,17 +18,32 @@ test("first-user bootstrap: open registration, first user is admin", () => {
 
 test("gated: once users exist, missing/wrong secret is rejected with 403", () => {
   assert.deepEqual(
-    decideRegistration({ ...base, usersExist: true, expectedSecret: "letmein", submittedSecret: "" }),
+    decideRegistration({
+      ...base,
+      usersExist: true,
+      expectedSecret: "letmein",
+      submittedSecret: "",
+    }),
     { ok: false, status: 403, error: "register.errSecret" },
   );
   assert.deepEqual(
-    decideRegistration({ ...base, usersExist: true, expectedSecret: "letmein", submittedSecret: "nope" }),
+    decideRegistration({
+      ...base,
+      usersExist: true,
+      expectedSecret: "letmein",
+      submittedSecret: "nope",
+    }),
     { ok: false, status: 403, error: "register.errSecret" },
   );
 });
 
 test("gated: no secret configured means nobody can register", () => {
-  const d = decideRegistration({ ...base, usersExist: true, expectedSecret: undefined, submittedSecret: "anything" });
+  const d = decideRegistration({
+    ...base,
+    usersExist: true,
+    expectedSecret: undefined,
+    submittedSecret: "anything",
+  });
   assert.equal(d.ok, false);
   assert.equal(d.ok === false && d.status, 403);
 });
@@ -44,8 +59,14 @@ test("gated: correct secret creates a member", () => {
 });
 
 test("missing username or password is a 400", () => {
-  assert.equal(decideRegistration({ ...base, usersExist: false, username: "" }).ok, false);
-  assert.equal(decideRegistration({ ...base, usersExist: false, password: "" }).ok, false);
+  assert.equal(
+    decideRegistration({ ...base, usersExist: false, username: "" }).ok,
+    false,
+  );
+  assert.equal(
+    decideRegistration({ ...base, usersExist: false, password: "" }).ok,
+    false,
+  );
 });
 
 test("duplicate username is a 409 (even with a valid secret)", () => {

@@ -1,8 +1,22 @@
 // The shared message catalog (src/i18n) plus locale-bound formatters, through context.
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { translator, type Locale } from "../../../src/i18n/index";
-import { formatDateTime, formatDay, formatNumber, formatPercent, formatRelative, formatTime, formatWeekday } from "../format";
+import {
+  formatDateTime,
+  formatDay,
+  formatNumber,
+  formatPercent,
+  formatRelative,
+  formatTime,
+  formatWeekday,
+} from "../format";
 import { initialLang, langCookie } from "./lang";
 
 export const LANGS: Locale[] = ["en", "es"];
@@ -30,7 +44,9 @@ export type I18n = ReturnType<typeof makeApi>;
 const Ctx = createContext<I18n>(makeApi("en", () => {}));
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Locale>(() => initialLang(document.cookie, navigator.languages));
+  const [lang, setLangState] = useState<Locale>(() =>
+    initialLang(document.cookie, navigator.languages),
+  );
   const value = useMemo(() => {
     document.documentElement.lang = lang;
     return makeApi(lang, (l) => {

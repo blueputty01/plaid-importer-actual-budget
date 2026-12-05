@@ -27,9 +27,11 @@ and adds an imported-transactions summary over rolling 7/30/60/90-day windows.
 ## Capabilities
 
 ### New Capabilities
+
 <!-- none -->
 
 ### Modified Capabilities
+
 - `app-navigation`: the landing dashboard presents last sync and next sync per
   connection (instead of a single global value for each) and adds a windowed
   imported-transactions summary, while remaining read-only and network-free.

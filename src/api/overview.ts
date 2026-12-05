@@ -11,7 +11,12 @@ import {
 } from "../db/queries.js";
 import { freshness, type Freshness } from "../insights/connections.js";
 import { coverage, type Coverage } from "../insights/coverage.js";
-import { byConnection, dailySeries, type DayPoint, type ShareRow } from "../insights/imports.js";
+import {
+  byConnection,
+  dailySeries,
+  type DayPoint,
+  type ShareRow,
+} from "../insights/imports.js";
 import { outcomeSummary, type OutcomeSummary } from "../insights/runs.js";
 import { DAY_MS, nextRunByItem } from "./shared.js";
 
@@ -39,7 +44,12 @@ export type OverviewView = {
   otherUsers: number | null;
 };
 
-export function overviewFor(userId: number, isAdmin: boolean, now: number, tz: string): OverviewView {
+export function overviewFor(
+  userId: number,
+  isAdmin: boolean,
+  now: number,
+  tz: string,
+): OverviewView {
   const items = plaidItems.listByOwner(userId);
   const nextByItem = nextRunByItem(userId);
   const userProfiles = profiles.listByOwner(userId);
@@ -47,8 +57,10 @@ export function overviewFor(userId: number, isAdmin: boolean, now: number, tz: s
   // One read of the last 90 days feeds the windowed totals, the success rate,
   // and the per-day chart.
   const runs = syncRuns.listSinceByOwner(userId, now - 90 * DAY_MS);
-  const since = (days: number) => runs.filter((r) => r.started_at >= now - days * DAY_MS);
-  const importedIn = (days: number) => since(days).reduce((n, r) => n + r.total_imported, 0);
+  const since = (days: number) =>
+    runs.filter((r) => r.started_at >= now - days * DAY_MS);
+  const importedIn = (days: number) =>
+    since(days).reduce((n, r) => n + r.total_imported, 0);
 
   const connectionSyncs = items.map((item) => ({
     id: item.id,
@@ -57,19 +69,31 @@ export function overviewFor(userId: number, isAdmin: boolean, now: number, tz: s
     nextRunAt: nextByItem.get(item.id) ?? null,
     freshness: freshness(item, now),
   }));
-  const upcoming = connectionSyncs.map((c) => c.nextRunAt).filter((t): t is number => t !== null);
+  const upcoming = connectionSyncs
+    .map((c) => c.nextRunAt)
+    .filter((t): t is number => t !== null);
 
   // An account counts as routed when any of the user's budgets receives it.
-  const mapped = new Set(userProfiles.flatMap((p) => profileAccountMappings.listByProfile(p.id).map((m) => m.plaid_account_id)));
+  const mapped = new Set(
+    userProfiles.flatMap((p) =>
+      profileAccountMappings.listByProfile(p.id).map((m) => m.plaid_account_id),
+    ),
+  );
   const accounts = plaidAccounts.listByOwnerAll(userId);
 
   return {
     connectionCount: items.length,
-    accountCount: accounts.filter((a) => a.access_status !== "deselected").length,
+    accountCount: accounts.filter((a) => a.access_status !== "deselected")
+      .length,
     relinkCount: items.filter((i) => i.status === "requires_relink").length,
     connectionSyncs,
     nextSyncAt: upcoming.length ? Math.min(...upcoming) : null,
-    importedTotals: { d7: importedIn(7), d30: importedIn(30), d60: importedIn(60), d90: importedIn(90) },
+    importedTotals: {
+      d7: importedIn(7),
+      d30: importedIn(30),
+      d60: importedIn(60),
+      d90: importedIn(90),
+    },
     outcomes: outcomeSummary(since(30)),
     daily: dailySeries(runs, 30, now, tz),
     byConnection: byConnection(

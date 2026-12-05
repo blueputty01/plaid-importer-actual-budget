@@ -5,7 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "plaid-importer-queries-test-"));
+const tmpDir = fs.mkdtempSync(
+  path.join(os.tmpdir(), "plaid-importer-queries-test-"),
+);
 const dbPath = path.join(tmpDir, "test.db");
 
 process.env.APP_URL ??= "http://localhost:8080";
@@ -111,13 +113,35 @@ test("countPullsForItemSince: counts distinct runs touching a connection, window
   const now = Date.now();
 
   for (let i = 0; i < 2; i++) {
-    const runId = syncRuns.start({ triggeredBy: "manual", scope: "selected", ownerUserId });
-    syncAccountResults.record({ syncRunId: runId, plaidAccountId: "plaid-RL", status: "success", txnsImported: 1, reason: null, profileId: null });
+    const runId = syncRuns.start({
+      triggeredBy: "manual",
+      scope: "selected",
+      ownerUserId,
+    });
+    syncAccountResults.record({
+      syncRunId: runId,
+      plaidAccountId: "plaid-RL",
+      status: "success",
+      txnsImported: 1,
+      reason: null,
+      profileId: null,
+    });
     syncRuns.finish({ id: runId, status: "success", totalImported: 1 });
   }
   // a run touching the OTHER connection must not count for this item
-  const otherRun = syncRuns.start({ triggeredBy: "manual", scope: "selected", ownerUserId });
-  syncAccountResults.record({ syncRunId: otherRun, plaidAccountId: "plaid-RL2", status: "success", txnsImported: 1, reason: null, profileId: null });
+  const otherRun = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "selected",
+    ownerUserId,
+  });
+  syncAccountResults.record({
+    syncRunId: otherRun,
+    plaidAccountId: "plaid-RL2",
+    status: "success",
+    txnsImported: 1,
+    reason: null,
+    profileId: null,
+  });
   syncRuns.finish({ id: otherRun, status: "success", totalImported: 1 });
 
   assert.equal(syncRuns.countPullsForItemSince(itemId, now - 3600_000), 2);
@@ -126,7 +150,10 @@ test("countPullsForItemSince: counts distinct runs touching a connection, window
 });
 
 test("accountMappings.setPendingVisible: returns 0 for non-existent mapping", () => {
-  const changed = accountMappings.setPendingVisible("plaid-does-not-exist", true);
+  const changed = accountMappings.setPendingVisible(
+    "plaid-does-not-exist",
+    true,
+  );
   assert.equal(changed, 0);
 });
 
@@ -172,10 +199,18 @@ test("plaidAccounts: deselectMissing flips absent accounts, listByOwner hides th
   const ownedActive = idsFor(plaidAccounts.listByOwner(ownerUserId));
   assert.equal(ownedActive.has("sel-1"), true);
   assert.equal(ownedActive.has("sel-3"), true);
-  assert.equal(ownedActive.has("sel-2"), false, "deselected account excluded from listByOwner");
+  assert.equal(
+    ownedActive.has("sel-2"),
+    false,
+    "deselected account excluded from listByOwner",
+  );
 
   const ownedAll = idsFor(plaidAccounts.listByOwnerAll(ownerUserId));
-  assert.equal(ownedAll.has("sel-2"), true, "deselected account still visible in listByOwnerAll");
+  assert.equal(
+    ownedAll.has("sel-2"),
+    true,
+    "deselected account still visible in listByOwnerAll",
+  );
 
   // Re-selecting sel-2 (it appears in Plaid's response again) reactivates it via upsert.
   mkAccount("sel-2");
@@ -184,7 +219,10 @@ test("plaidAccounts: deselectMissing flips absent accounts, listByOwner hides th
     "active",
     "re-upsert restores access_status to active",
   );
-  assert.equal(idsFor(plaidAccounts.listByOwner(ownerUserId)).has("sel-2"), true);
+  assert.equal(
+    idsFor(plaidAccounts.listByOwner(ownerUserId)).has("sel-2"),
+    true,
+  );
 });
 
 test("plaidAccounts.upsertReconciled: re-added account with new id reuses old row via persistent_account_id", () => {
@@ -226,12 +264,19 @@ test("plaidAccounts.upsertReconciled: re-added account with new id reuses old ro
   });
 
   // Old row is gone, exactly one active row under the new id.
-  assert.equal(plaidAccounts.getByPlaidId("old-id"), undefined, "stale row removed");
+  assert.equal(
+    plaidAccounts.getByPlaidId("old-id"),
+    undefined,
+    "stale row removed",
+  );
   const newRow = plaidAccounts.getByPlaidId("new-id");
   assert.equal(newRow?.access_status, "active");
   // Mapping migrated to the new id.
   assert.equal(accountMappings.getByPlaidId("old-id"), undefined);
-  assert.equal(accountMappings.getByPlaidId("new-id")?.actual_account_id, "actual-recon");
+  assert.equal(
+    accountMappings.getByPlaidId("new-id")?.actual_account_id,
+    "actual-recon",
+  );
 });
 
 test("plaidAccounts.upsertReconciled: falls back to deselected name/mask/type match when no persistent id", () => {
@@ -271,8 +316,15 @@ test("plaidAccounts.upsertReconciled: falls back to deselected name/mask/type ma
     persistentAccountId: "PERSIST-NEW",
   });
 
-  assert.equal(plaidAccounts.getByPlaidId("legacy-id"), undefined, "legacy duplicate merged away");
-  assert.equal(accountMappings.getByPlaidId("fresh-id")?.actual_account_id, "actual-legacy");
+  assert.equal(
+    plaidAccounts.getByPlaidId("legacy-id"),
+    undefined,
+    "legacy duplicate merged away",
+  );
+  assert.equal(
+    accountMappings.getByPlaidId("fresh-id")?.actual_account_id,
+    "actual-legacy",
+  );
 });
 
 test("plaidAccounts.upsertReconciled: does not merge a genuinely different account", () => {
@@ -306,8 +358,16 @@ test("plaidAccounts.upsertReconciled: does not merge a genuinely different accou
     persistentAccountId: "PERSIST-CC",
   });
 
-  assert.notEqual(plaidAccounts.getByPlaidId("checking-id"), undefined, "existing account untouched");
-  assert.notEqual(plaidAccounts.getByPlaidId("credit-id"), undefined, "new account inserted");
+  assert.notEqual(
+    plaidAccounts.getByPlaidId("checking-id"),
+    undefined,
+    "existing account untouched",
+  );
+  assert.notEqual(
+    plaidAccounts.getByPlaidId("credit-id"),
+    undefined,
+    "new account inserted",
+  );
 });
 
 test("plaidAccounts.deleteByPlaidId: removes the account and cascades its mappings", () => {
@@ -336,8 +396,16 @@ test("plaidAccounts.deleteByPlaidId: removes the account and cascades its mappin
 
   plaidAccounts.deleteByPlaidId("del-1");
 
-  assert.equal(plaidAccounts.getByPlaidId("del-1"), undefined, "account row removed");
-  assert.equal(accountMappings.getByPlaidId("del-1"), undefined, "mapping cascaded away");
+  assert.equal(
+    plaidAccounts.getByPlaidId("del-1"),
+    undefined,
+    "account row removed",
+  );
+  assert.equal(
+    accountMappings.getByPlaidId("del-1"),
+    undefined,
+    "mapping cascaded away",
+  );
 });
 
 test("plaidAccounts: newly upserted accounts default to active", () => {
@@ -358,11 +426,18 @@ test("plaidAccounts: newly upserted accounts default to active", () => {
     type: "depository",
     subtype: "checking",
   });
-  assert.equal(plaidAccounts.getByPlaidId("default-1")?.access_status, "active");
+  assert.equal(
+    plaidAccounts.getByPlaidId("default-1")?.access_status,
+    "active",
+  );
 });
 
 test("syncOrphanDeletes: insert + listUnacknowledged + ack + count", () => {
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "all",
+    ownerUserId,
+  });
 
   const id1 = syncOrphanDeletes.insert({
     syncRunId: runId,
@@ -400,20 +475,51 @@ test("syncOrphanDeletes: insert + listUnacknowledged + ack + count", () => {
 
   // listUnacknowledged no longer contains id1
   const remaining = syncOrphanDeletes.listUnacknowledged();
-  assert.equal(remaining.find((o) => o.id === id1), undefined);
-  assert.notEqual(remaining.find((o) => o.id === id2), undefined);
+  assert.equal(
+    remaining.find((o) => o.id === id1),
+    undefined,
+  );
+  assert.notEqual(
+    remaining.find((o) => o.id === id2),
+    undefined,
+  );
 });
 
 test("syncAccountResults.importedByItemForRun: sums per connection across fan-out", () => {
   seedMapping("plaid-IB1", "actual-IB1"); // item-plaid-IB1
   seedMapping("plaid-IB2", "actual-IB2"); // item-plaid-IB2 (different connection)
-  const runId = syncRuns.start({ triggeredBy: "manual", scope: "selected", ownerUserId });
+  const runId = syncRuns.start({
+    triggeredBy: "manual",
+    scope: "selected",
+    ownerUserId,
+  });
 
   // Connection 1: two fan-out rows for the same account (two profiles) → sum.
-  syncAccountResults.record({ syncRunId: runId, plaidAccountId: "plaid-IB1", status: "success", txnsImported: 3, reason: null, profileId: null });
-  syncAccountResults.record({ syncRunId: runId, plaidAccountId: "plaid-IB1", status: "success", txnsImported: 2, reason: null, profileId: null });
+  syncAccountResults.record({
+    syncRunId: runId,
+    plaidAccountId: "plaid-IB1",
+    status: "success",
+    txnsImported: 3,
+    reason: null,
+    profileId: null,
+  });
+  syncAccountResults.record({
+    syncRunId: runId,
+    plaidAccountId: "plaid-IB1",
+    status: "success",
+    txnsImported: 2,
+    reason: null,
+    profileId: null,
+  });
   // Connection 2: attempted but imported nothing.
-  syncAccountResults.record({ syncRunId: runId, plaidAccountId: "plaid-IB2", status: "success", txnsImported: 0, reason: null, profileId: null });
+  syncAccountResults.record({
+    syncRunId: runId,
+    plaidAccountId: "plaid-IB2",
+    status: "success",
+    txnsImported: 0,
+    reason: null,
+    profileId: null,
+  });
   syncRuns.finish({ id: runId, status: "success", totalImported: 5 });
 
   const rows = syncAccountResults.importedByItemForRun(runId);
@@ -427,8 +533,16 @@ test("syncAccountResults.importedByItemForRun: sums per connection across fan-ou
 
 test("syncRuns.totalImportedSince: sums total_imported in window, owner-scoped, 0 when none", () => {
   // Dedicated owners so other tests' runs don't leak into the sums.
-  const owner = users.create({ username: "totals-owner", passwordHash: "x", role: "member" });
-  const otherOwner = users.create({ username: "totals-other", passwordHash: "x", role: "member" });
+  const owner = users.create({
+    username: "totals-owner",
+    passwordHash: "x",
+    role: "member",
+  });
+  const otherOwner = users.create({
+    username: "totals-other",
+    passwordHash: "x",
+    role: "member",
+  });
   const base = Date.now();
   const insert = (o: number, startedAt: number, imported: number) =>
     db()
@@ -449,17 +563,33 @@ test("syncRuns.totalImportedSince: sums total_imported in window, owner-scoped, 
 
   assert.equal(syncRuns.totalImportedSince(owner, base - 7 * 86_400_000), 15);
   assert.equal(syncRuns.totalImportedSince(owner, base - 30 * 86_400_000), 115);
-  assert.equal(syncRuns.totalImportedSince(otherOwner, base - 7 * 86_400_000), 7);
+  assert.equal(
+    syncRuns.totalImportedSince(otherOwner, base - 7 * 86_400_000),
+    7,
+  );
 
   // No runs in a tiny future-only window → 0, not null
   assert.equal(syncRuns.totalImportedSince(owner, base + 86_400_000), 0);
 });
 
 test("syncRuns.listSinceByOwner: windowed, owner-scoped, oldest first", () => {
-  const owner = users.create({ username: "since-owner", passwordHash: "x", role: "member" });
-  const other = users.create({ username: "since-other", passwordHash: "x", role: "member" });
+  const owner = users.create({
+    username: "since-owner",
+    passwordHash: "x",
+    role: "member",
+  });
+  const other = users.create({
+    username: "since-other",
+    passwordHash: "x",
+    role: "member",
+  });
   const base = Date.now();
-  const insert = (o: number, startedAt: number, status: string, imported: number) =>
+  const insert = (
+    o: number,
+    startedAt: number,
+    status: string,
+    imported: number,
+  ) =>
     db()
       .prepare(
         "INSERT INTO sync_runs (started_at, status, triggered_by, scope, total_imported, owner_user_id) VALUES (?, ?, 'manual', 'all', ?, ?)",
@@ -477,8 +607,16 @@ test("syncRuns.listSinceByOwner: windowed, owner-scoped, oldest first", () => {
 });
 
 test("syncAccountResults.importedBy{Item,Account}Since: windowed and owner-scoped", () => {
-  const owner = users.create({ username: "byitem-owner", passwordHash: "x", role: "member" });
-  const other = users.create({ username: "byitem-other", passwordHash: "x", role: "member" });
+  const owner = users.create({
+    username: "byitem-owner",
+    passwordHash: "x",
+    role: "member",
+  });
+  const other = users.create({
+    username: "byitem-other",
+    passwordHash: "x",
+    role: "member",
+  });
   seedMapping("plaid-BI1", "actual-BI1"); // item-plaid-BI1
   seedMapping("plaid-BI2", "actual-BI2"); // item-plaid-BI2
   const base = Date.now();
@@ -493,33 +631,104 @@ test("syncAccountResults.importedBy{Item,Account}Since: windowed and owner-scope
   const recent = run(owner, base - 86_400_000);
   const old = run(owner, base - 60 * 86_400_000);
   const others = run(other, base - 86_400_000);
-  syncAccountResults.record({ syncRunId: recent, plaidAccountId: "plaid-BI1", status: "success", txnsImported: 3, reason: null, profileId: null });
-  syncAccountResults.record({ syncRunId: recent, plaidAccountId: "plaid-BI1", status: "success", txnsImported: 2, reason: null, profileId: null });
-  syncAccountResults.record({ syncRunId: recent, plaidAccountId: "plaid-BI2", status: "success", txnsImported: 1, reason: null, profileId: null });
-  syncAccountResults.record({ syncRunId: old, plaidAccountId: "plaid-BI2", status: "success", txnsImported: 50, reason: null, profileId: null });
-  syncAccountResults.record({ syncRunId: others, plaidAccountId: "plaid-BI2", status: "success", txnsImported: 70, reason: null, profileId: null });
+  syncAccountResults.record({
+    syncRunId: recent,
+    plaidAccountId: "plaid-BI1",
+    status: "success",
+    txnsImported: 3,
+    reason: null,
+    profileId: null,
+  });
+  syncAccountResults.record({
+    syncRunId: recent,
+    plaidAccountId: "plaid-BI1",
+    status: "success",
+    txnsImported: 2,
+    reason: null,
+    profileId: null,
+  });
+  syncAccountResults.record({
+    syncRunId: recent,
+    plaidAccountId: "plaid-BI2",
+    status: "success",
+    txnsImported: 1,
+    reason: null,
+    profileId: null,
+  });
+  syncAccountResults.record({
+    syncRunId: old,
+    plaidAccountId: "plaid-BI2",
+    status: "success",
+    txnsImported: 50,
+    reason: null,
+    profileId: null,
+  });
+  syncAccountResults.record({
+    syncRunId: others,
+    plaidAccountId: "plaid-BI2",
+    status: "success",
+    txnsImported: 70,
+    reason: null,
+    profileId: null,
+  });
 
   const since = base - 30 * 86_400_000;
-  const byItem = new Map(syncAccountResults.importedByItemSince(owner, since).map((r) => [r.item_id, r.imported]));
+  const byItem = new Map(
+    syncAccountResults
+      .importedByItemSince(owner, since)
+      .map((r) => [r.item_id, r.imported]),
+  );
   assert.equal(byItem.get("item-plaid-BI1"), 5);
   assert.equal(byItem.get("item-plaid-BI2"), 1);
-  const byAccount = new Map(syncAccountResults.importedByAccountSince(owner, since).map((r) => [r.plaid_account_id, r.imported]));
+  const byAccount = new Map(
+    syncAccountResults
+      .importedByAccountSince(owner, since)
+      .map((r) => [r.plaid_account_id, r.imported]),
+  );
   assert.equal(byAccount.get("plaid-BI1"), 5);
   assert.equal(byAccount.get("plaid-BI2"), 1);
 });
 
 test("syncAccountResults.latestForProfilesByOwner: only the latest run per profile, owner-scoped", () => {
-  const owner = users.create({ username: "health-owner", passwordHash: "x", role: "member" });
-  const other = users.create({ username: "health-other", passwordHash: "x", role: "member" });
+  const owner = users.create({
+    username: "health-owner",
+    passwordHash: "x",
+    role: "member",
+  });
+  const other = users.create({
+    username: "health-other",
+    passwordHash: "x",
+    role: "member",
+  });
   const mk = (o: number, name: string) =>
-    profiles.create({ ownerUserId: o, name, serverUrl: "https://budget.example", budgetId: name, serverPasswordEnc: "x", encryptionPasswordEnc: null });
+    profiles.create({
+      ownerUserId: o,
+      name,
+      serverUrl: "https://budget.example",
+      budgetId: name,
+      serverPasswordEnc: "x",
+      encryptionPasswordEnc: null,
+    });
   const home = mk(owner, "Home");
   const work = mk(owner, "Work");
   const theirs = mk(other, "Theirs");
   seedMapping("plaid-H1", "actual-H1");
-  const run = (o: number) => syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId: o });
-  const rec = (runId: number, profileId: number, status: "success" | "failure", reason: string | null) =>
-    syncAccountResults.record({ syncRunId: runId, plaidAccountId: "plaid-H1", status, txnsImported: 0, reason, profileId });
+  const run = (o: number) =>
+    syncRuns.start({ triggeredBy: "manual", scope: "all", ownerUserId: o });
+  const rec = (
+    runId: number,
+    profileId: number,
+    status: "success" | "failure",
+    reason: string | null,
+  ) =>
+    syncAccountResults.record({
+      syncRunId: runId,
+      plaidAccountId: "plaid-H1",
+      status,
+      txnsImported: 0,
+      reason,
+      profileId,
+    });
 
   const r1 = run(owner);
   rec(r1, home, "failure", "actual_unreachable: ECONNREFUSED");
@@ -552,7 +761,10 @@ test("schedules.create/update: persists name, trims it, and collapses blank to n
 
   // Named, with surrounding whitespace that should be trimmed.
   const namedId = schedules.create({ ...base, name: "  My Chase nightly  " });
-  assert.equal(schedules.getOwned(namedId, ownerUserId)?.name, "My Chase nightly");
+  assert.equal(
+    schedules.getOwned(namedId, ownerUserId)?.name,
+    "My Chase nightly",
+  );
 
   // No name → stored as null.
   const unnamedId = schedules.create({ ...base });

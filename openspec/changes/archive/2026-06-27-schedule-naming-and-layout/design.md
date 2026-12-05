@@ -16,6 +16,7 @@ added once. The cadence is stored as discrete fields (`days_of_week`,
 ## Goals / Non-Goals
 
 **Goals:**
+
 - An optional, owner-supplied name per schedule that survives create/edit and
   falls back to the connection names when blank.
 - A three-line, scannable row: name + status / recurrence / connections + next.
@@ -23,6 +24,7 @@ added once. The cadence is stored as discrete fields (`days_of_week`,
 - en + es catalogs updated; no hardcoded strings.
 
 **Non-Goals:**
+
 - No change to scheduler firing, recurrence computation, fan-out, or DB schema
   beyond the single nullable `name` column.
 - No change to the cadence form's existing fields or to the `/schedules`
@@ -37,7 +39,8 @@ added once. The cadence is stored as discrete fields (`days_of_week`,
 trims submitted input and stores `NULL` when empty, so "no name" and "blank
 name" are the same state. The list view's title is
 `name?.trim() ? name : connectionNames.join(", ")`.
-- *Alternative considered:* `NOT NULL DEFAULT ''`. Rejected — a nullable column
+
+- _Alternative considered:_ `NOT NULL DEFAULT ''`. Rejected — a nullable column
   keeps "unset" distinct and lets the fallback live in one place without
   treating empty strings specially in SQL.
 
@@ -62,19 +65,20 @@ edit/delete row actions keep their current behavior and markup.
 `h:mm AM/PM` in the view/route at render time. The stored value stays 24-hour and
 the edit form keeps `<input type="time">` (24-hour), so round-tripping is
 unaffected. The next-run timestamp continues to use `toLocaleString()`.
-- *Alternative considered:* store a 12-hour string. Rejected — the time input and
+
+- _Alternative considered:_ store a 12-hour string. Rejected — the time input and
   recurrence math both expect 24-hour; formatting on display avoids a data
   change.
 
 ## Risks / Trade-offs
 
-- *Longer rows on small screens* → the three lines stack naturally under the
+- _Longer rows on small screens_ → the three lines stack naturally under the
   existing mobile-first `.list-row`; the name wraps and the actions stay in the
   header row. No new layout primitives.
-- *Untitled schedules must not look empty* → the connection-name fallback
+- _Untitled schedules must not look empty_ → the connection-name fallback
   guarantees a non-empty title, identical to today's output.
-- *i18n of the 12-hour suffix* → use a locale-aware time format so AM/PM follows
+- _i18n of the 12-hour suffix_ → use a locale-aware time format so AM/PM follows
   the active locale rather than hardcoding "AM"/"PM".
-- *Migration safety* → adding a nullable column is a pure `ALTER TABLE ADD
-  COLUMN`, applied by the existing idempotent migration runner; no backfill and
+- _Migration safety_ → adding a nullable column is a pure `ALTER TABLE ADD
+COLUMN`, applied by the existing idempotent migration runner; no backfill and
   no table rebuild.

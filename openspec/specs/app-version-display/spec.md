@@ -1,11 +1,14 @@
 # app-version-display Specification
 
 ## Purpose
+
 Defines how the application determines which version it is running — resolving
 `APP_VERSION` from the environment, falling back to the repo-root `VERSION` file
 and then to `dev` — how the container image carries that value from its build,
 and how the version is surfaced to users beside the title in the top bar.
+
 ## Requirements
+
 ### Requirement: The application resolves its own version at startup
 
 The application SHALL resolve a single version string once at startup and expose
@@ -112,4 +115,3 @@ render identically in every supported locale.
 - **WHEN** a page is rendered while the resolved version is the fallback `dev`
 - **THEN** the top bar reads `dev` — rendered verbatim without the `v` prefix —
   rather than being blank or omitted
-

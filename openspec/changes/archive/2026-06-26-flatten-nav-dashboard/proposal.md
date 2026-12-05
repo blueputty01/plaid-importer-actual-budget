@@ -48,11 +48,13 @@ or Actual behavior changes; no DB migrations; no API contract changes.
 ## Capabilities
 
 ### New Capabilities
+
 - `app-navigation`: The application shell's navigation model — a flat top nav of
   sibling pages, a read-only dashboard landing at `/`, and dedicated Connections
   and Profiles pages (replacing the nested in-page tabs).
 
 ### Modified Capabilities
+
 <!-- none — the Connections and Profiles page contents (plaid-link,
 account-mapping, profile-management) are unchanged in behavior; only their
 hosting route/URL moves, which is governed by the new app-navigation capability. -->

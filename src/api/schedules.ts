@@ -26,17 +26,31 @@ export type ScheduleView = {
 
 export type ConnectionOption = { id: string; name: string };
 
-export type SchedulesView = { schedules: ScheduleView[]; connections: ConnectionOption[]; week: WeekDay[] };
+export type SchedulesView = {
+  schedules: ScheduleView[];
+  connections: ConnectionOption[];
+  week: WeekDay[];
+};
 
 function connectionOptions(userId: number): ConnectionOption[] {
-  return plaidItems.listByOwner(userId).map((i) => ({ id: i.id, name: i.institution_name ?? i.id }));
+  return plaidItems
+    .listByOwner(userId)
+    .map((i) => ({ id: i.id, name: i.institution_name ?? i.id }));
 }
 
-export function schedulesFor(userId: number, now: number, tz: string): SchedulesView {
+export function schedulesFor(
+  userId: number,
+  now: number,
+  tz: string,
+): SchedulesView {
   const connections = connectionOptions(userId);
   const itemName = new Map(connections.map((c) => [c.id, c.name]));
   const rows = schedules.listByOwner(userId);
-  const label = (s: ScheduleRow) => s.name || scheduleItemIds(s.plaid_item_ids).map((id) => itemName.get(id) ?? id).join(", ");
+  const label = (s: ScheduleRow) =>
+    s.name ||
+    scheduleItemIds(s.plaid_item_ids)
+      .map((id) => itemName.get(id) ?? id)
+      .join(", ");
 
   return {
     schedules: rows.map((s) => ({
@@ -44,14 +58,18 @@ export function schedulesFor(userId: number, now: number, tz: string): Schedules
       name: s.name,
       isLegacy: s.days_of_week === null,
       intervalHours: s.interval_hours,
-      daysOfWeek: s.days_of_week ? (JSON.parse(s.days_of_week) as number[]) : null,
+      daysOfWeek: s.days_of_week
+        ? (JSON.parse(s.days_of_week) as number[])
+        : null,
       timeOfDay: s.time_of_day,
       repeatWeeks: s.repeat_weeks,
       timezone: s.timezone,
       enabled: s.enabled === 1,
       lastRunAt: s.last_run_at,
       nextRunAt: s.next_run_at,
-      connectionNames: scheduleItemIds(s.plaid_item_ids).map((id) => itemName.get(id) ?? id),
+      connectionNames: scheduleItemIds(s.plaid_item_ids).map(
+        (id) => itemName.get(id) ?? id,
+      ),
     })),
     connections,
     week: upcomingWeek(rows, label, now, tz),
@@ -62,11 +80,21 @@ export type ScheduleFormView = {
   /** Null for a new schedule. */
   scheduleId: number | null;
   connections: ConnectionOption[];
-  prefill: { name: string; daysOfWeek: number[]; timeOfDay: string; repeatWeeks: number; timezone: string; checkedItemIds: string[] } | null;
+  prefill: {
+    name: string;
+    daysOfWeek: number[];
+    timeOfDay: string;
+    repeatWeeks: number;
+    timezone: string;
+    checkedItemIds: string[];
+  } | null;
 };
 
 /** Undefined when `id` names a schedule the user doesn't own. */
-export function scheduleFormFor(userId: number, id: number | null): ScheduleFormView | undefined {
+export function scheduleFormFor(
+  userId: number,
+  id: number | null,
+): ScheduleFormView | undefined {
   const connections = connectionOptions(userId);
   if (id === null) return { scheduleId: null, connections, prefill: null };
   const s = schedules.getOwned(id, userId);
@@ -77,7 +105,9 @@ export function scheduleFormFor(userId: number, id: number | null): ScheduleForm
     // Best-effort prefill for legacy (interval) schedules.
     prefill: {
       name: s.name ?? "",
-      daysOfWeek: s.days_of_week ? (JSON.parse(s.days_of_week) as number[]) : [1, 2, 3, 4, 5],
+      daysOfWeek: s.days_of_week
+        ? (JSON.parse(s.days_of_week) as number[])
+        : [1, 2, 3, 4, 5],
       timeOfDay: s.time_of_day ?? inferTimeOfDay(s.next_run_at),
       repeatWeeks: s.repeat_weeks ?? 1,
       timezone: s.timezone ?? "",
@@ -111,7 +141,8 @@ function checkedSchedule(userId: number, body: unknown) {
   const plaidItemIds = parsed.data.plaidItemIds.filter((id) => owned.has(id));
   if (plaidItemIds.length === 0) return fail(400, "schedules.errNoConnections");
   const { daysOfWeek, timeOfDay, repeatWeeks, timezone } = parsed.data;
-  if (safeTimeZone(timezone) !== timezone) return fail(400, "schedules.errInvalid");
+  if (safeTimeZone(timezone) !== timezone)
+    return fail(400, "schedules.errInvalid");
   return {
     ok: true as const,
     fields: {
@@ -121,18 +152,34 @@ function checkedSchedule(userId: number, body: unknown) {
       timeOfDay,
       repeatWeeks,
       timezone,
-      nextRunAt: nextOccurrence(daysOfWeek, timeOfDay, repeatWeeks, timezone, Date.now()),
+      nextRunAt: nextOccurrence(
+        daysOfWeek,
+        timeOfDay,
+        repeatWeeks,
+        timezone,
+        Date.now(),
+      ),
     },
   };
 }
 
-export function createSchedule(userId: number, body: unknown): Result<{ id: number }> {
+export function createSchedule(
+  userId: number,
+  body: unknown,
+): Result<{ id: number }> {
   const checked = checkedSchedule(userId, body);
   if (!checked.ok) return checked;
-  return { ok: true, id: schedules.create({ ownerUserId: userId, ...checked.fields }) };
+  return {
+    ok: true,
+    id: schedules.create({ ownerUserId: userId, ...checked.fields }),
+  };
 }
 
-export function updateSchedule(userId: number, id: number, body: unknown): Result<{ id: number }> {
+export function updateSchedule(
+  userId: number,
+  id: number,
+  body: unknown,
+): Result<{ id: number }> {
   if (!schedules.getOwned(id, userId)) return fail(404, "not_found");
   const checked = checkedSchedule(userId, body);
   if (!checked.ok) return checked;
@@ -140,7 +187,10 @@ export function updateSchedule(userId: number, id: number, body: unknown): Resul
   return { ok: true, id };
 }
 
-export function toggleSchedule(userId: number, id: number): Result<{ enabled: boolean }> {
+export function toggleSchedule(
+  userId: number,
+  id: number,
+): Result<{ enabled: boolean }> {
   const s = schedules.getOwned(id, userId);
   if (!s) return fail(404, "not_found");
   schedules.setEnabled(s.id, s.enabled !== 1);

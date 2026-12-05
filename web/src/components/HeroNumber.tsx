@@ -7,7 +7,10 @@ import { useEffect, useState } from "react";
 const DURATION_MS = 900;
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 4);
 
-export function HeroNumber(props: { value: number; format: (v: number) => string }) {
+export function HeroNumber(props: {
+  value: number;
+  format: (v: number) => string;
+}) {
   const still = useReducedMotion();
   const [shown, setShown] = useState(still ? props.value : 0);
 

@@ -12,7 +12,10 @@ export type TickLogger = Pick<RunLogger, "warn" | "info"> & {
 const NOOP: TickLogger = { warn: () => {}, info: () => {}, error: () => {} };
 
 /** One evaluation pass: fire any due, enabled schedules that wouldn't overlap a sync. */
-export async function tick(now: number = Date.now(), log: TickLogger = NOOP): Promise<void> {
+export async function tick(
+  now: number = Date.now(),
+  log: TickLogger = NOOP,
+): Promise<void> {
   if (isSyncRunning()) return;
 
   for (const s of schedules.listDue(now)) {
@@ -60,7 +63,10 @@ export async function tick(now: number = Date.now(), log: TickLogger = NOOP): Pr
 }
 
 /** Start the in-process scheduler. Idempotent. */
-export function startScheduler(opts?: { intervalMs?: number; log?: TickLogger }): void {
+export function startScheduler(opts?: {
+  intervalMs?: number;
+  log?: TickLogger;
+}): void {
   if (timer) return;
   const intervalMs = opts?.intervalMs ?? 60_000;
   const log = opts?.log ?? NOOP;

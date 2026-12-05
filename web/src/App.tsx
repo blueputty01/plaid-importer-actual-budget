@@ -21,11 +21,28 @@ import { ShellContext } from "./shell";
 import { useTheme } from "./theme";
 import { useData } from "./useData";
 
-const TABS: { id: string; href: string; section: PageId[]; adminOnly?: boolean }[] = [
+const TABS: {
+  id: string;
+  href: string;
+  section: PageId[];
+  adminOnly?: boolean;
+}[] = [
   { id: "overview", href: "/", section: ["overview"] },
-  { id: "connections", href: "/connections", section: ["connections", "oauthReturn"] },
-  { id: "profiles", href: "/profiles", section: ["profiles", "profileNew", "profileEdit"] },
-  { id: "schedules", href: "/schedules", section: ["schedules", "scheduleNew", "scheduleEdit"] },
+  {
+    id: "connections",
+    href: "/connections",
+    section: ["connections", "oauthReturn"],
+  },
+  {
+    id: "profiles",
+    href: "/profiles",
+    section: ["profiles", "profileNew", "profileEdit"],
+  },
+  {
+    id: "schedules",
+    href: "/schedules",
+    section: ["schedules", "scheduleNew", "scheduleEdit"],
+  },
   { id: "history", href: "/history", section: ["history"] },
   { id: "settings", href: "/settings", section: ["settings"], adminOnly: true },
 ];
@@ -60,17 +77,38 @@ export function App() {
   const route = useRoute();
   const me = useData(api.me);
   const banners = useData(api.banners);
-  const shell = useMemo(() => ({ me: me.data, refreshBanners: () => void banners.reload() }), [me.data, banners.reload]);
+  const shell = useMemo(
+    () => ({ me: me.data, refreshBanners: () => void banners.reload() }),
+    [me.data, banners.reload],
+  );
 
   return (
     <ShellContext.Provider value={shell}>
       <div className="shell">
         <Header version={me.data?.version ?? ""} />
-        <Tabs current={route?.page ?? null} isAdmin={me.data?.isAdmin ?? false} />
-        <Banners banners={banners.data?.banners ?? []} onDismiss={(key) => banners.set({ banners: (banners.data?.banners ?? []).filter((b) => b.key !== key) })} />
+        <Tabs
+          current={route?.page ?? null}
+          isAdmin={me.data?.isAdmin ?? false}
+        />
+        <Banners
+          banners={banners.data?.banners ?? []}
+          onDismiss={(key) =>
+            banners.set({
+              banners: (banners.data?.banners ?? []).filter(
+                (b) => b.key !== key,
+              ),
+            })
+          }
+        />
         <main>
           <AnimatePresence mode="wait" initial={false}>
-            <m.div key={route ? route.path + route.search.toString() : "none"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+            <m.div
+              key={route ? route.path + route.search.toString() : "none"}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18 }}
+            >
               {route && page(route)}
             </m.div>
           </AnimatePresence>
@@ -94,13 +132,25 @@ function Header({ version }: { version: string }) {
         <span className="app-version">{version}</span>
       </div>
       <div className="site-tools">
-        <button type="button" className="pill-button" onClick={toggleTheme} aria-pressed={theme === "dark"}>
-          {theme === "dark" ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
+        <button
+          type="button"
+          className="pill-button"
+          onClick={toggleTheme}
+          aria-pressed={theme === "dark"}
+        >
+          {theme === "dark" ? (
+            <FiSun aria-hidden="true" />
+          ) : (
+            <FiMoon aria-hidden="true" />
+          )}
           {theme === "dark" ? t("theme.light") : t("theme.dark")}
         </button>
         <label className="lang-select">
           <span className="visually-hidden">{t("lang.label")}</span>
-          <select value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value as typeof lang)}
+          >
             {LANGS.map((l) => (
               <option key={l} value={l}>
                 {t(`lang.${l}`)}
@@ -119,14 +169,25 @@ function Header({ version }: { version: string }) {
   );
 }
 
-function Tabs({ current, isAdmin }: { current: PageId | null; isAdmin: boolean }) {
+function Tabs({
+  current,
+  isAdmin,
+}: {
+  current: PageId | null;
+  isAdmin: boolean;
+}) {
   const { t } = useI18n();
   return (
     <nav className="tabs" aria-label={t("nav.label")}>
       {TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => {
         const active = current !== null && tab.section.includes(current);
         return (
-          <a key={tab.id} href={tab.href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
+          <a
+            key={tab.id}
+            href={tab.href}
+            className={active ? "active" : ""}
+            aria-current={active ? "page" : undefined}
+          >
             {t(`nav.${tab.id}`)}
           </a>
         );
@@ -135,7 +196,13 @@ function Tabs({ current, isAdmin }: { current: PageId | null; isAdmin: boolean }
   );
 }
 
-function Banners({ banners, onDismiss }: { banners: BannerView[]; onDismiss: (key: string) => void }) {
+function Banners({
+  banners,
+  onDismiss,
+}: {
+  banners: BannerView[];
+  onDismiss: (key: string) => void;
+}) {
   const { t } = useI18n();
   if (!banners.length) return null;
   return (
@@ -150,7 +217,12 @@ function Banners({ banners, onDismiss }: { banners: BannerView[]; onDismiss: (ke
             onDismiss(b.key);
           }}
         >
-          <span>{t(b.message, { ...b.vars, name: b.vars?.name || t("health.unknownBank") })}</span>
+          <span>
+            {t(b.message, {
+              ...b.vars,
+              name: b.vars?.name || t("health.unknownBank"),
+            })}
+          </span>
           {b.href && b.link && <a href={b.href}>{t(b.link)}</a>}
         </Notice>
       ))}

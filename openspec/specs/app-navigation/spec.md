@@ -1,11 +1,14 @@
 # app-navigation Specification
 
 ## Purpose
+
 Defines the application shell's navigation model: a single flat top navigation of
 sibling pages (Connections, Profiles, Schedules, History, and — for admins —
 Settings), a read-only status dashboard at the landing route `/`, and dedicated
 Connections and Profiles pages in place of nested in-page tabs.
+
 ## Requirements
+
 ### Requirement: Primary surfaces are flat top-level navigation siblings
 
 Each primary authenticated surface SHALL be a distinct page reached directly from
@@ -152,4 +155,3 @@ network calls.
 
 - **WHEN** a non-admin user opens `/`
 - **THEN** the dashboard does not show any other-user count
-
