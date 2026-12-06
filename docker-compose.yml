@@ -3,23 +3,31 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
+    network_mode: service:tailscale
     volumes:
       - ${VOLUME_PATH:-.}/data:/app/data
     depends_on:
       tailscale:
-        condition: service_started
+        condition: service_healthy
+
   tailscale:
     image: tailscale/tailscale:v1.106.4
     restart: unless-stopped
     hostname: plaid
     environment:
-      TS_SERVE_CONFIG: '/serve-config.json'
-      TS_STATE_DIR: '/var/lib/tailscale'
+      TS_SERVE_CONFIG: /serve-config.json
+      TS_STATE_DIR: /var/lib/tailscale
       TS_AUTH_KEY: ${TS_AUTHKEY}
       TS_EXTRA_ARGS: ${TS_EXTRA_ARGS}
+      TS_ACCEPT_DNS: 'true'
     volumes:
       - ${VOLUME_PATH:-.}/tailscale:/var/lib/tailscale
       - ./serve-config.json:/serve-config.json:ro
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
+    healthcheck:
+      test: ['CMD', 'tailscale', 'status']
+      interval: 10s
+      timeout: 5s
+      retries: 5
