@@ -88,17 +88,191 @@ That's it. Migrations and first-run setup happen automatically on boot.
 
 ## Develop
 
-The app is a Fastify server (`src/`) with a React + Vite frontend (`web/`) for
-the signed-in pages; sign-in pages are server-rendered. Run commands in the dev
-container:
+The app is a Fastify server in [`src/`](src/) with a React + Vite frontend in
+[`web/`](web/). The login and registration pages are server-rendered; the
+signed-in application uses Vite modules during development.
+
+### Prerequisites
+
+- Node.js 22 or newer
+- npm
+- A Plaid account and credentials
+- Docker, if you want to test the production container locally
+
+The repository includes a VS Code development container. Opening the repository
+in that container installs dependencies and exposes ports `8080` and `5173`.
+Docker-in-Docker is available inside the dev container, but container image
+publishing still depends on Docker/buildx credentials on the host.
+
+### 1. Configure the environment
+
+From the repository root:
 
 ```bash
-npm run dev          # Vite (:5173) and the server (:8080) together; open :8080
+cp .env.example .env
+```
+
+Set at least these values in `.env`:
+
+```dotenv
+APP_USER=admin
+APP_PASSWORD=changeme
+SESSION_SECRET=<openssl rand -hex 32>
+TOKEN_ENCRYPTION_KEY=<openssl rand -base64 32>
+
+PLAID_CLIENT_ID=<your Plaid client ID>
+PLAID_SECRET=<your Plaid secret>
+PLAID_ENV=sandbox
+```
+
+For sandbox development, `PLAID_ENV=sandbox` is sufficient for the normal app
+and API setup. For end-to-end development with production institutions, use
+production Plaid credentials and configure HTTPS. OAuth institutions require
+`PLAID_REDIRECT_URI` to match an HTTPS callback in your Plaid dashboard.
+
+Keep these development defaults unless you intentionally need to change them:
+
+```dotenv
+APP_URL=http://localhost:8080
+APP_PORT=8080
+APP_BIND=0.0.0.0
+DATABASE_PATH=./data/plaid-importer.db
+ACTUAL_CACHE_DIR=./data/actual-cache
+```
+
+Do not commit `.env`; it is excluded by `.gitignore`.
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+Use `npm ci` instead if you want to recreate dependencies exactly from
+`package-lock.json`.
+
+### 3. Start development
+
+Run the Fastify server and Vite together:
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:8080](http://localhost:8080). The combined command starts:
+
+- Fastify with watch mode on port `8080`
+- Vite on port `5173`
+- database migrations and first-user setup when the server starts
+
+Press `Ctrl+C` to stop both processes. Open the Vite URL directly only when
+debugging frontend assets; use port `8080` for the complete application.
+
+To run the processes separately:
+
+```bash
+npm run dev:web     # Vite on :5173
+npm run dev:server  # Fastify watch process on :8080
+```
+
+When running them separately, set `VITE_DEV_SERVER=http://localhost:5173` for
+the server process.
+
+### VS Code workflows
+
+In VS Code, use **Run and Debug**:
+
+- **Debug: dev server** starts Vite, then launches Fastify under the debugger
+- **Debug: current test file** runs the test file open in the editor
+- **Debug: migrations** applies migrations with `.env`
+
+Or use the **Tasks** menu:
+
+- **dev: all** starts both development processes
+- **dev: server (watch)** starts Fastify only
+- **dev: app (vite)** starts Vite only
+- **test: all**, **test: current file**, **typecheck**, **migrate**, and **build**
+  run the corresponding project checks
+
+### 4. Create local data
+
+The first server start runs SQL migrations and creates the admin account from
+`APP_USER` and `APP_PASSWORD` if the users table is empty.
+
+After signing in:
+
+1. Link a bank through Plaid.
+2. Create a profile pointing to an Actual server.
+3. Map the linked accounts to Actual accounts.
+4. Run an on-demand sync or create a schedule.
+
+The SQLite database and Actual cache are stored under `./data/` by default.
+Application data persists between restarts.
+
+### Run checks
+
+Use the targeted check that covers your change while developing:
+
+```bash
+npm test                         # Server and frontend tests
+npm run typecheck                # Server and web TypeScript checks
+npm run build                    # Production server and web build
+npm run migrate                  # Apply database migrations explicitly
+```
+
+Before submitting a change, run the complete local validation:
+
+```bash
 npm test && npm run typecheck && npm run build
 ```
 
-In VS Code, the **dev: all** task runs `npm run dev`; **Debug: dev server**
-starts Vite first, then the server under the debugger.
+### Test the container
+
+Build and run the production image locally:
+
+```bash
+npm run docker:build
+npm run docker:run
+```
+
+`docker:run` publishes the app on port `8080`, loads `.env`, and mounts
+`./data` at `/app/data`. Open [http://localhost:8080](http://localhost:8080).
+Stop and restart it to verify migrations and persistent storage behavior.
+
+### Compose local development stack
+
+Use Compose when you want the app plus Tailscale running together locally:
+
+```bash
+docker compose up --build
+```
+
+This repository now uses split Compose files:
+
+- [`docker-compose.yml`](docker-compose.yml): base services (app + mandatory Tailscale).
+- [`docker-compose.override.yml`](docker-compose.override.yml): development watch behavior.
+
+`docker compose` loads both files automatically, so source changes trigger image
+rebuilds during local development.
+
+Production deployment details, HTTPS, reverse proxies, and container-host
+configuration are in [DEPLOY.md](DEPLOY.md).
+
+### Common development locations
+
+| Area | Location |
+| --- | --- |
+| Fastify entry point | [`src/server.ts`](src/server.ts) |
+| Server configuration | [`src/config.ts`](src/config.ts) |
+| Database migrations | [`src/db/migrations/`](src/db/migrations/) |
+| API routes | [`src/routes/`](src/routes/) |
+| React application | [`web/src/`](web/src/) |
+| Server-rendered views | [`src/views/`](src/views/) |
+| Static assets | [`public/`](public/) |
+
+Add or update tests alongside the code under `src/**/*.test.ts` or
+`web/src/**/*.test.ts`. Database-specific tests should use a temporary database
+and run migrations rather than using `./data/plaid-importer.db`.
 
 ### Key settings (`.env`)
 
