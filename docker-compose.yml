@@ -19,7 +19,7 @@ services:
       TS_EXTRA_ARGS: ${TS_EXTRA_ARGS}
     volumes:
       - ${VOLUME_PATH:-.}/tailscale:/var/lib/tailscale
-      - ${VOLUME_PATH:-.}/serve-config.json:/serve-config.json:ro
+      - ./serve-config.json:/serve-config.json:ro
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
